@@ -10,6 +10,8 @@ import {
 } from "../src/commands/pending-action"
 import { initPopup } from "../src/popup/controller"
 
+const noSummary = { counts: { translated: 0, total: 0 }, originalUnavailable: false }
+
 function createMemoryStore(): PendingActionStore {
   let pending: PendingAction | null = null
   return {
@@ -40,7 +42,7 @@ function getMessage(key: string): string {
 }
 
 function exports() {
-  return { exportMarkdown: vi.fn(async () => {}), exportPdf: vi.fn(async () => {}) }
+  return { exportMarkdown: vi.fn(async () => noSummary), exportPdf: vi.fn(async () => {}) }
 }
 
 describe("Export PDF button", () => {
@@ -67,7 +69,7 @@ describe("Export PDF button", () => {
       await initPopup(doc, {
         message: getMessage,
         pendingActions: createMemoryStore(),
-        exportMarkdown: async () => {},
+        exportMarkdown: async () => noSummary,
         exportPdf: async () => {
           throw new Error("No active tab")
         },

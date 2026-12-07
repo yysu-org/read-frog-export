@@ -154,15 +154,19 @@ function createPopupDocument(): Document {
   return new JSDOM(popupHtml).window.document
 }
 
-function getMessage(key: string): string {
-  return enMessages[key]?.message ?? ""
+const SUMMARY = { counts: { translated: 2, total: 2 }, originalUnavailable: false }
+
+function getMessage(key: string, substitutions: string[] = []): string {
+  return (enMessages[key]?.message ?? "")
+    .replace("$TRANSLATED$", substitutions[0] ?? "")
+    .replace("$TOTAL$", substitutions[1] ?? "")
 }
 
 describe("popup pending action on load", () => {
   it("runs Markdown export on load when triggered by the keyboard command and matches button click", async () => {
     const store = createMemoryStore()
     const shortcutDoc = createPopupDocument()
-    const shortcutExport = vi.fn(async () => {})
+    const shortcutExport = vi.fn(async () => SUMMARY)
 
     await handleCommand(MARKDOWN_EXPORT_COMMAND, {
       store,
@@ -177,7 +181,7 @@ describe("popup pending action on load", () => {
     })
 
     const clickDoc = createPopupDocument()
-    const clickExport = vi.fn(async () => {})
+    const clickExport = vi.fn(async () => SUMMARY)
     await initPopup(clickDoc, {
       message: getMessage,
       exportMarkdown: clickExport,
@@ -186,7 +190,7 @@ describe("popup pending action on load", () => {
     })
     clickDoc.querySelector<HTMLButtonElement>("#export-markdown")!.click()
     await vi.waitFor(() => {
-      expect(clickDoc.querySelector("#status")!.textContent).toBe("Markdown downloaded.")
+      expect(clickDoc.querySelector("#status")!.textContent).toBe("Markdown downloaded. 2 of 2 units translated.")
     })
 
     expect(shortcutExport).toHaveBeenCalledTimes(1)
@@ -227,7 +231,7 @@ describe("popup pending action on load", () => {
 
   it("does not run export on load when opened manually or on a second open after a shortcut", async () => {
     const store = createMemoryStore()
-    const firstExport = vi.fn(async () => {})
+    const firstExport = vi.fn(async () => SUMMARY)
 
     await handleCommand(MARKDOWN_EXPORT_COMMAND, {
       store,
@@ -242,7 +246,7 @@ describe("popup pending action on load", () => {
     })
 
     const secondDoc = createPopupDocument()
-    const secondExport = vi.fn(async () => {})
+    const secondExport = vi.fn(async () => SUMMARY)
     await initPopup(secondDoc, {
       message: getMessage,
       exportMarkdown: secondExport,

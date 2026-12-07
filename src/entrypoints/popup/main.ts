@@ -4,14 +4,15 @@ import type { ExportResult } from "../../export/export-page"
 import { PRINT_DOCUMENT_KEY, type PrintableDocument } from "../../export/print"
 import { initPopup } from "../../popup/controller"
 
-const message = (key: string) =>
-  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0])
+const message = (key: string, substitutions?: string[]) =>
+  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0], substitutions)
 
 void initPopup(document, {
   message,
   exportMarkdown: async () => {
     const result = await exportActiveTab()
     await download(result)
+    return result
   },
   exportPdf: async () => {
     const { document } = await exportActiveTab()

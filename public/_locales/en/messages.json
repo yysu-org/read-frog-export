@@ -9,7 +9,17 @@
     "message": "Download Markdown"
   },
   "exportDownloaded": {
-    "message": "Markdown downloaded."
+    "message": "Markdown downloaded. $TRANSLATED$ of $TOTAL$ units translated.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
   },
   "exportFailed": {
     "message": "The export failed. Reload the page and try again."
@@ -64,5 +74,8 @@
   },
   "nothingToPrint": {
     "message": "Nothing to print. Export the page again from the popup."
+  },
+  "originalUnavailable": {
+    "message": "The original text is unavailable: Read Frog's Translation-only Mode replaced it on the page."
   }
 }

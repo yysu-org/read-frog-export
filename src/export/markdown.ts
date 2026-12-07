@@ -30,7 +30,7 @@ function renderBlock(block: Block, layout: Layout): string {
   const original = originalMarkdown(block.unit)
   if (block.unit.translation === null) return original
   const translation = translationMarkdown(block.unit.translation)
-  if (layout === "original-omitted") return translation
+  if (layout === "original-omitted" || block.unit.originalHtml === null) return translation
   if (layout === "original-folded") return `${translation}\n\n${quote(`[!quote]-\n${original}`)}`
   return `${quote(original)}\n\n${translation}`
 }
@@ -93,10 +93,10 @@ function translationOnly(unit: TranslationUnit): string {
 }
 
 function originalMarkdown(unit: TranslationUnit): string {
-  return turndown.turndown(unit.originalHtml)
+  return unit.originalHtml === null ? "" : turndown.turndown(unit.originalHtml)
 }
 
-// A Bilingual Mode Translation is plain text, so nothing in it may read as Markdown.
+// A Translation is rendered as plain text, so nothing in it may read as Markdown.
 function translationMarkdown(translation: string): string {
   return turndown.escape(translation)
 }

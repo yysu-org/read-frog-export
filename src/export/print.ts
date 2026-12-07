@@ -86,10 +86,10 @@ function renderTable(page: Document, table: TableBlock): HTMLElement {
 function unitIn(page: Document, tag: string, unit: TranslationUnit): HTMLElement {
   const element = page.createElement(tag)
   if (unit.translation === null) {
-    element.append(originalContent(page, unit.originalHtml))
+    if (unit.originalHtml !== null) element.append(originalContent(page, unit.originalHtml))
     return element
   }
-  if (unit.original !== "") {
+  if (unit.originalHtml !== null && unit.original !== "") {
     const original = page.createElement("span")
     original.className = "original"
     original.append(originalContent(page, unit.originalHtml))

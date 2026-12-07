@@ -8,6 +8,8 @@ export interface ExportResult {
   fileName: string
   counts: { translated: number; total: number }
   document: ExportDocument
+  // Read Frog's Translation-only Mode replaced the Original on the page.
+  originalUnavailable: boolean
 }
 
 export function exportPage(page: Document, settings: Pick<ExportSettings, "layout">, saved: Date): ExportResult {
@@ -17,9 +19,10 @@ export function exportPage(page: Document, settings: Pick<ExportSettings, "layou
     markdown: renderMarkdown(exportDocument, settings.layout),
     fileName: markdownFileName(exportDocument),
     counts: {
-      translated: units.filter((unit) => unit.translation !== null).length,
+      translated: units.filter((unit) => unit.state === "translated").length,
       total: units.length,
     },
     document: exportDocument,
+    originalUnavailable: units.some((unit) => unit.state === "translated" && unit.original === null),
   }
 }

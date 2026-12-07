@@ -121,8 +121,8 @@ function printPageOf(blocks: PrintableDocument["blocks"]): Document {
 describe("print page from a Translation-only Mode page", () => {
   it("shows each Translation alone, with nothing in place of the missing Original", () => {
     const page = printPageOf([
-      { type: "heading", level: 1, unit: { original: "", originalHtml: "", translation: "聽覺" } },
-      { type: "paragraph", unit: { original: "", originalHtml: "", translation: "狐狸能聽見雪下的老鼠。" } },
+      { type: "heading", level: 1, unit: { state: "translated", original: null, originalHtml: null, translation: "聽覺" } },
+      { type: "paragraph", unit: { state: "translated", original: null, originalHtml: null, translation: "狐狸能聽見雪下的老鼠。" } },
     ])
 
     expect([...page.querySelectorAll("main > *")].map((element) => element.innerHTML)).toEqual([
@@ -138,6 +138,7 @@ describe("page markup in an Original", () => {
       {
         type: "paragraph",
         unit: {
+          state: "translated",
           original: "Click here now",
           originalHtml:
             '<a href="javascript:alert(1)" onclick="alert(2)">Click</a> <img src="x" onerror="alert(3)"><script>alert(4)</script><b style="color:red">here</b> <span><u>now</u></span>',

@@ -4,26 +4,30 @@ import {
   type PendingAction,
   type PendingActionStore,
 } from "../commands/pending-action"
+import type { ExportResult } from "../export/export-page"
+
+export type ExportSummary = Pick<ExportResult, "counts" | "originalUnavailable">
 
 export interface PopupDeps {
-  message: (key: string) => string
-  exportMarkdown: () => Promise<void>
+  message: (key: string, substitutions?: string[]) => string
+  exportMarkdown: () => Promise<ExportSummary>
   exportPdf: () => Promise<void>
   pendingActions: PendingActionStore
 }
 
 export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
   const status = doc.querySelector<HTMLElement>("#status")!
-  const exports: Record<PendingAction, { button: HTMLButtonElement; run: () => Promise<void>; done: string }> = {
+  const exports: Record<PendingAction, { button: HTMLButtonElement; run: () => Promise<string> }> = {
     [MARKDOWN_EXPORT_COMMAND]: {
       button: doc.querySelector<HTMLButtonElement>("#export-markdown")!,
-      run: deps.exportMarkdown,
-      done: "exportDownloaded",
+      run: async () => downloadedStatus(await deps.exportMarkdown()),
     },
     [PDF_EXPORT_COMMAND]: {
       button: doc.querySelector<HTMLButtonElement>("#export-pdf")!,
-      run: deps.exportPdf,
-      done: "printPageOpened",
+      run: async () => {
+        await deps.exportPdf()
+        return deps.message("printPageOpened")
+      },
     },
   }
   const buttons = Object.values(exports).map((entry) => entry.button)
@@ -32,13 +36,16 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     element.textContent = deps.message(element.dataset.i18n!)
   }
 
+  function downloadedStatus({ counts, originalUnavailable }: ExportSummary): string {
+    const translated = deps.message("exportDownloaded", [String(counts.translated), String(counts.total)])
+    return originalUnavailable ? `${translated} ${deps.message("originalUnavailable")}` : translated
+  }
+
   async function runExport(action: PendingAction): Promise<void> {
-    const { run, done } = exports[action]
     for (const button of buttons) button.disabled = true
     status.textContent = ""
     try {
-      await run()
-      status.textContent = deps.message(done)
+      status.textContent = await exports[action].run()
     } catch (error) {
       console.error(error)
       status.textContent = deps.message("exportFailed")
