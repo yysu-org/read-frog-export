@@ -4,9 +4,11 @@ import {
   type PendingAction,
   type PendingActionStore,
 } from "../commands/pending-action"
+import { ObsidianOpenError } from "../destinations/obsidian"
 import type { ExportResult } from "../export/export-page"
 
 export type ExportSummary = Pick<ExportResult, "counts" | "originalUnavailable">
+export type MarkdownDestination = "download" | "obsidian"
 
 export interface PopupDeps {
   message: (key: string, substitutions?: string[]) => string
@@ -16,6 +18,7 @@ export interface PopupDeps {
   // treated as complete.
   isIncompletePage?: () => Promise<boolean>
   pendingActions: PendingActionStore
+  loadDestination?: () => Promise<MarkdownDestination>
 }
 
 // "wait" is offered once the Completion Scroll exists (#12); until then its
@@ -24,10 +27,23 @@ export type IncompletePageChoice = "export-translated" | "wait" | "cancel"
 
 export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
   const status = doc.querySelector<HTMLElement>("#status")!
+  const markdownButton = doc.querySelector<HTMLButtonElement>("#export-markdown")!
+
+  for (const element of doc.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    element.textContent = deps.message(element.dataset.i18n!)
+  }
+
+  const destination: MarkdownDestination = deps.loadDestination
+    ? await deps.loadDestination()
+    : "download"
+  markdownButton.textContent = deps.message(
+    destination === "obsidian" ? "saveToObsidian" : "downloadMarkdown",
+  )
+
   const exports: Record<PendingAction, { button: HTMLButtonElement; run: () => Promise<string> }> = {
     [MARKDOWN_EXPORT_COMMAND]: {
-      button: doc.querySelector<HTMLButtonElement>("#export-markdown")!,
-      run: async () => downloadedStatus(await deps.exportMarkdown()),
+      button: markdownButton,
+      run: async () => markdownStatus(await deps.exportMarkdown()),
     },
     [PDF_EXPORT_COMMAND]: {
       button: doc.querySelector<HTMLButtonElement>("#export-pdf")!,
@@ -45,12 +61,9 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     cancel: doc.querySelector<HTMLButtonElement>("#cancel-export")!,
   }
 
-  for (const element of doc.querySelectorAll<HTMLElement>("[data-i18n]")) {
-    element.textContent = deps.message(element.dataset.i18n!)
-  }
-
-  function downloadedStatus({ counts, originalUnavailable }: ExportSummary): string {
-    const translated = deps.message("exportDownloaded", [String(counts.translated), String(counts.total)])
+  function markdownStatus({ counts, originalUnavailable }: ExportSummary): string {
+    const key = destination === "obsidian" ? "exportSavedToObsidian" : "exportDownloaded"
+    const translated = deps.message(key, [String(counts.translated), String(counts.total)])
     return originalUnavailable ? `${translated} ${deps.message("originalUnavailable")}` : translated
   }
 
@@ -81,7 +94,9 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
       status.textContent = await exports[action].run()
     } catch (error) {
       console.error(error)
-      status.textContent = deps.message("exportFailed")
+      status.textContent = deps.message(
+        error instanceof ObsidianOpenError ? "exportObsidianOpenFailed" : "exportFailed",
+      )
     } finally {
       for (const button of buttons) button.disabled = false
     }
