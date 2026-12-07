@@ -76,7 +76,8 @@ function renderList(list: ListBlock): string {
       const marker = list.ordered ? `${index + 1}.` : "-"
       const indent = " ".repeat(marker.length + 1)
       const nested = item.lists.map((nestedList) => indented(renderList(nestedList), indent))
-      return [`${marker} ${translationOnly(item.unit)}`, ...nested].join("\n")
+      const [first = "", ...rest] = translationOnly(item.unit).split("\n")
+      return [`${marker} ${first}`, ...rest.map((line) => indented(line, indent)), ...nested].join("\n")
     })
     .join("\n")
 }

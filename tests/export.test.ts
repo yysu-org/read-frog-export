@@ -500,4 +500,11 @@ describe("structured page edge cases", () => {
     expect(markdown).toContain("> See [the ears](https://example.com/notes/ears).\n")
     expect(markdown).toContain("\n- [The tail](https://example.com/tail#tip) is long.\n")
   })
+
+  it("keeps every paragraph of an untranslated list item inside the item", () => {
+    const markdown = exportBody(`
+      <ol><li><p>Listen.</p><p>Wait for the sound.</p></li><li><p>Jump.</p></li></ol>`)
+
+    expect(markdown).toBe(["1. Listen.", "", "   Wait for the sound.", "2. Jump.", ""].join("\n"))
+  })
 })
