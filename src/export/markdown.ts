@@ -46,10 +46,14 @@ function renderCode(code: CodeBlock): string {
 
 function renderImage(image: ImageBlock): string {
   const alt = image.alt.replace(/\s+/g, " ").replace(/([\\[\]])/g, "\\$1")
-  const src = image.src.replace(/[\s()<>]/g, (character) =>
+  const markdown = `![${alt}](${markdownUrl(image.src)})`
+  return image.link ? `[${markdown}](${markdownUrl(image.link)})` : markdown
+}
+
+function markdownUrl(url: string): string {
+  return url.replace(/[\s()<>]/g, (character) =>
     character === "(" ? "%28" : character === ")" ? "%29" : encodeURIComponent(character),
   )
-  return `![${alt}](${src})`
 }
 
 function renderTable(table: TableBlock, layout: Layout): string {

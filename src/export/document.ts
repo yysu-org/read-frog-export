@@ -51,6 +51,8 @@ export interface ImageBlock {
   type: "image"
   src: string
   alt: string
+  // The destination of the link the image sits in, if any.
+  link?: string
 }
 
 // The first row is the header row.
@@ -129,7 +131,8 @@ function blocksOf(element: Element, inScope: (element: Element) => boolean): Blo
     if (!inScope(element)) return []
     const image = element as HTMLImageElement
     // The source the browser picked from srcset or <picture>, when it has picked one.
-    return [{ type: "image", src: image.currentSrc || image.src, alt: image.alt }]
+    const link = image.closest("a[href]") as HTMLAnchorElement | null
+    return [{ type: "image", src: image.currentSrc || image.src, alt: image.alt, ...(link ? { link: link.href } : {}) }]
   }
   if (isTranslationOnlyElement(element)) {
     return [

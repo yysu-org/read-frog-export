@@ -47,7 +47,14 @@ function renderBlock(page: Document, block: Block): Node {
     const image = page.createElement("img")
     if (isSafeUrl(block.src) || block.src.startsWith("data:image/")) image.src = block.src
     image.alt = block.alt
-    figure.append(image)
+    if (block.link && isSafeUrl(block.link)) {
+      const link = page.createElement("a")
+      link.href = block.link
+      link.append(image)
+      figure.append(link)
+    } else {
+      figure.append(image)
+    }
     return figure
   }
   return renderTable(page, block)
