@@ -52,6 +52,9 @@ async function scrollUntilComplete(
   // A page can stop scrolling short of its reported height, for example when
   // the document itself does not scroll.
   let stuck = false
+  // Read Frog only translates units it has seen, and the reader may have
+  // landed partway down the page.
+  page.scrollTo({ left, top: 0 })
   while (clock.now() < deadline) {
     if (!stuck && !atBottom(page)) {
       quietSince = null

@@ -140,4 +140,13 @@ describe("Completion Scroll", () => {
     expect(result).toEqual({ timedOut: false, pending: 0 })
     expect(fake.elapsed()).toBeLessThan(10_000)
   })
+
+  it("also scrolls through the part of the page above where the reader started", async () => {
+    const fake = fakePage({ height: 6000, start: 4000, units: [{ top: 100, translateMs: 1000 }] })
+
+    const result = await completionScroll(fake.page, fake.clock)
+
+    expect(result).toEqual({ timedOut: false, pending: 0 })
+    expect(fake.states()).toEqual(["translated"])
+  })
 })
