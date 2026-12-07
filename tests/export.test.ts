@@ -228,3 +228,24 @@ describe("structured page", () => {
     expect(body(exportStructured().markdown)).not.toMatch(/\n\n\n/)
   })
 })
+
+describe("structured page edge cases", () => {
+  function exportBody(html: string, url = "https://example.com/notes/fox") {
+    const page = new JSDOM(`<!doctype html><title>Fox</title><body>${html}</body>`, { url }).window.document
+    return body(exportPage(page, { layout: "original-quoted" }, SAVED).markdown)
+  }
+
+  it("keeps table columns aligned when cells span several columns or rows", () => {
+    const markdown = exportBody(`
+      <table>
+        <tr><th>A</th><th>B</th><th>C</th></tr>
+        <tr><td colspan="2">x</td><td>y</td></tr>
+        <tr><td rowspan="2">p</td><td>q</td><td>r</td></tr>
+        <tr><td>s</td><td>t</td></tr>
+      </table>`)
+
+    expect(markdown).toBe(
+      ["| A | B | C |", "| --- | --- | --- |", "| x |  | y |", "| p | q | r |", "|  | s | t |", ""].join("\n"),
+    )
+  })
+})

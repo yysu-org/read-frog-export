@@ -103,17 +103,41 @@ function blocksOf(element: Element): Block[] {
   if (element.tagName === "UL" || element.tagName === "OL") return [listOf(element)]
   if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: blocksIn(element) }]
   if (element.tagName === "PRE") return [codeOf(element)]
-  if (element.tagName === "TABLE") {
-    const rows = [...(element as HTMLTableElement).rows].map((row) =>
-      [...row.cells].map((cell) => unitOfElement(cell)),
-    )
-    return [{ type: "table", rows }]
-  }
+  if (element.tagName === "TABLE") return [{ type: "table", rows: tableRows(element as HTMLTableElement) }]
   if (element.tagName === "IMG") {
     const image = element as HTMLImageElement
     return [{ type: "image", src: image.src, alt: image.alt }]
   }
   return blocksIn(element)
+}
+
+// Markdown cannot merge cells, so a cell spanning several positions keeps the
+// first one and leaves the others empty, keeping every column aligned.
+function tableRows(table: HTMLTableElement): TranslationUnit[][] {
+  const grid: TranslationUnit[][] = []
+  ;[...table.rows].forEach((row, rowIndex) => {
+    let column = 0
+    for (const cell of row.cells) {
+      while (grid[rowIndex]?.[column]) column++
+      const unit = unitOfElement(cell)
+      const rowSpan = cell.rowSpan === 0 ? table.rows.length - rowIndex : Math.max(1, cell.rowSpan)
+      const colSpan = Math.max(1, cell.colSpan)
+      for (let rowOffset = 0; rowOffset < rowSpan; rowOffset++) {
+        for (let columnOffset = 0; columnOffset < colSpan; columnOffset++) {
+          const spanned = rowOffset > 0 || columnOffset > 0
+          ;(grid[rowIndex + rowOffset] ??= [])[column + columnOffset] = spanned ? emptyUnit() : unit
+        }
+      }
+      column += colSpan
+    }
+  })
+  return grid
+    .slice(0, table.rows.length)
+    .map((row) => Array.from(row ?? [], (cell) => cell ?? emptyUnit()))
+}
+
+function emptyUnit(): TranslationUnit {
+  return { original: "", originalHtml: "", translation: null }
 }
 
 function codeOf(pre: Element): CodeBlock {
