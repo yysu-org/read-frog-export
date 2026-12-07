@@ -8,6 +8,12 @@
   <body>
     <button id="export-markdown" type="button" data-i18n="downloadMarkdown"></button>
     <button id="export-pdf" type="button" data-i18n="exportPdf"></button>
+    <div id="incomplete-page" role="group" aria-labelledby="incomplete-page-message" hidden>
+      <p id="incomplete-page-message" data-i18n="incompletePagePrompt"></p>
+      <button id="export-translated" type="button" data-i18n="exportWhatIsTranslated"></button>
+      <button id="wait-for-translation" type="button" data-i18n="waitForTranslation" disabled></button>
+      <button id="cancel-export" type="button" data-i18n="cancelExport"></button>
+    </div>
     <p id="status" role="status"></p>
     <script type="module" src="./main.ts"></script>
   </body>

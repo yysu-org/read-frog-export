@@ -11,6 +11,8 @@ export interface ExportResult {
   document: ExportDocument
   // Read Frog's Translation-only Mode replaced the Original on the page.
   originalUnavailable: boolean
+  // An Incomplete Page: at least one unit in the Export Scope is Pending.
+  incomplete: boolean
   nothingToExport: NothingToExport | null
 }
 
@@ -36,6 +38,7 @@ export function exportPage(
     },
     document: exportDocument,
     originalUnavailable: units.some((unit) => unit.state === "translated" && unit.original === null),
+    incomplete: units.some((unit) => unit.state === "pending"),
     nothingToExport: nothingToExport(page, units.length, translated),
   }
 }

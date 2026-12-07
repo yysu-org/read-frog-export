@@ -97,6 +97,21 @@
   "originalUnavailable": {
     "message": "The original text is unavailable: Read Frog's Translation-only Mode replaced it on the page."
   },
+  "incompletePagePrompt": {
+    "message": "Read Frog is still translating part of this page."
+  },
+  "exportWhatIsTranslated": {
+    "message": "Export what is translated"
+  },
+  "waitForTranslation": {
+    "message": "Wait for translation to finish"
+  },
+  "cancelExport": {
+    "message": "Cancel"
+  },
+  "exportCancelled": {
+    "message": "Export cancelled."
+  },
   "nothingTranslated": {
     "message": "Nothing translated to export. Translate the page with Read Frog first."
   },

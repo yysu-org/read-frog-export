@@ -29,17 +29,24 @@ void initPopup(document, {
     const { document } = await exportActiveTab()
     await openPrintPage(document)
   },
+  // Checked before requireSomethingToExport: a page whose units are all Pending
+  // is an Incomplete Page, not one with nothing to export.
+  isIncompletePage: async () => (await captureActiveTab()).incomplete,
   pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
 
 async function exportActiveTab(): Promise<ExportResult> {
+  return requireSomethingToExport(await captureActiveTab())
+}
+
+async function captureActiveTab(): Promise<ExportResult> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
   if (tab?.id === undefined) throw new Error("No active tab")
   const [injection] = await browser.scripting.executeScript({
     target: { tabId: tab.id },
     files: ["/export-page.js"],
   })
-  return requireSomethingToExport(injection!.result as ExportResult)
+  return injection!.result as ExportResult
 }
 
 async function download(result: ExportResult): Promise<void> {
