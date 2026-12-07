@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "Read Frog エクスポーター"
+  },
+  "extDescription": {
+    "message": "Read Frog で翻訳したページを Markdown にエクスポート"
+  },
+  "downloadMarkdown": {
+    "message": "Markdown をダウンロード"
+  },
+  "saveToObsidian": {
+    "message": "Obsidian に保存"
+  },
+  "exportDownloaded": {
+    "message": "Markdown をダウンロードしました。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Obsidian を開きました。ノートはクリップボードにあります。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "ノートをクリップボードにコピーしました。「Obsidian で開く」をクリックするとノートが作成されます。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Obsidian で開く"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Obsidian を開けませんでした。ノートはクリップボードに残っているので、手動で貼り付けられます。"
+  },
+  "exportFailed": {
+    "message": "エクスポートに失敗しました。ページを再読み込みしてもう一度お試しください。"
+  },
+  "commandExportMarkdown": {
+    "message": "Markdown をエクスポート"
+  },
+  "settingsVaultName": {
+    "message": "Obsidian の保管庫名"
+  },
+  "settingsVaultNameHint": {
+    "message": "空欄にすると、代わりに Markdown ファイルをダウンロードします。"
+  },
+  "settingsFolderPath": {
+    "message": "保管庫内のフォルダー"
+  },
+  "settingsLayout": {
+    "message": "レイアウト"
+  },
+  "layoutOriginalQuoted": {
+    "message": "原文を引用"
+  },
+  "layoutOriginalOmitted": {
+    "message": "原文を省略"
+  },
+  "layoutOriginalFolded": {
+    "message": "原文を折りたたむ"
+  },
+  "settingsExportScope": {
+    "message": "エクスポート範囲"
+  },
+  "exportScopeArticle": {
+    "message": "本文のみ"
+  },
+  "exportScopeWholePage": {
+    "message": "ページ全体"
+  },
+  "settingsSaved": {
+    "message": "設定を保存しました。"
+  },
+  "settingsSaveFailed": {
+    "message": "設定を保存できませんでした。もう一度お試しください。"
+  },
+  "exportPdf": {
+    "message": "PDF をエクスポート"
+  },
+  "printPageOpened": {
+    "message": "印刷ページを開きました。"
+  },
+  "commandExportPdf": {
+    "message": "PDF をエクスポート"
+  },
+  "nothingToPrint": {
+    "message": "印刷する内容がありません。ポップアップからもう一度ページをエクスポートしてください。"
+  },
+  "originalUnavailable": {
+    "message": "原文は利用できません。Read Frog の訳文のみモードによってページ上で置き換えられました。"
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog はまだこのページの一部を翻訳中です。"
+  },
+  "exportWhatIsTranslated": {
+    "message": "翻訳済みの部分をエクスポート"
+  },
+  "waitForTranslation": {
+    "message": "翻訳の完了を待つ"
+  },
+  "cancelExport": {
+    "message": "キャンセル"
+  },
+  "translateWholePage": {
+    "message": "ページ全体を翻訳してからエクスポート"
+  },
+  "completionScrollConfirm": {
+    "message": "Read Frog にすべてを翻訳させるためにページ全体をスクロールします。有料の翻訳クォータを消費する可能性があります。"
+  },
+  "startCompletionScroll": {
+    "message": "スクロールしてエクスポート"
+  },
+  "completionScrollRunning": {
+    "message": "Read Frog が翻訳する間、ページをスクロールしています…"
+  },
+  "completionScrollTimedOut": {
+    "message": "60 秒経過しても、Read Frog はまだ $PENDING$ 件の翻訳単位を翻訳中です。",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "このままエクスポート"
+  },
+  "exportCancelled": {
+    "message": "エクスポートをキャンセルしました。"
+  },
+  "nothingTranslated": {
+    "message": "エクスポートできる翻訳がありません。先に Read Frog でページを翻訳してください。"
+  },
+  "noUnitFound": {
+    "message": "Read Frog がこのページを処理した形跡はありますが、訳文が見つかりませんでした。Read Frog の訳文の表示方法が変わった可能性があります。"
+  },
+  "reportReadFrogChange": {
+    "message": "報告する"
+  }
+}

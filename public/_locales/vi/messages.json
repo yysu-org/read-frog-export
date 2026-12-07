@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "Trình xuất Read Frog"
+  },
+  "extDescription": {
+    "message": "Xuất các trang do Read Frog dịch sang Markdown"
+  },
+  "downloadMarkdown": {
+    "message": "Tải Markdown xuống"
+  },
+  "saveToObsidian": {
+    "message": "Lưu vào Obsidian"
+  },
+  "exportDownloaded": {
+    "message": "Đã tải Markdown xuống. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Đã mở Obsidian. Ghi chú hiện có trong bộ nhớ tạm. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "Ghi chú hiện có trong bộ nhớ tạm. Nhấn Mở trong Obsidian để tạo ghi chú. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Mở trong Obsidian"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Không mở được Obsidian. Ghi chú vẫn còn trong bộ nhớ tạm để bạn dán thủ công."
+  },
+  "exportFailed": {
+    "message": "Xuất không thành công. Hãy tải lại trang và thử lại."
+  },
+  "commandExportMarkdown": {
+    "message": "Xuất Markdown"
+  },
+  "settingsVaultName": {
+    "message": "Tên kho Obsidian"
+  },
+  "settingsVaultNameHint": {
+    "message": "Để trống để tải tệp Markdown xuống thay thế."
+  },
+  "settingsFolderPath": {
+    "message": "Thư mục trong kho"
+  },
+  "settingsLayout": {
+    "message": "Bố cục"
+  },
+  "layoutOriginalQuoted": {
+    "message": "Trích dẫn bản gốc"
+  },
+  "layoutOriginalOmitted": {
+    "message": "Bỏ bản gốc"
+  },
+  "layoutOriginalFolded": {
+    "message": "Thu gọn bản gốc"
+  },
+  "settingsExportScope": {
+    "message": "Phạm vi xuất"
+  },
+  "exportScopeArticle": {
+    "message": "Chỉ bài viết chính"
+  },
+  "exportScopeWholePage": {
+    "message": "Toàn trang"
+  },
+  "settingsSaved": {
+    "message": "Đã lưu cài đặt."
+  },
+  "settingsSaveFailed": {
+    "message": "Không lưu được cài đặt. Hãy thử lại."
+  },
+  "exportPdf": {
+    "message": "Xuất PDF"
+  },
+  "printPageOpened": {
+    "message": "Đã mở trang in."
+  },
+  "commandExportPdf": {
+    "message": "Xuất PDF"
+  },
+  "nothingToPrint": {
+    "message": "Không có gì để in. Hãy xuất lại trang từ cửa sổ bật lên."
+  },
+  "originalUnavailable": {
+    "message": "Không có bản gốc: chế độ chỉ bản dịch của Read Frog đã thay thế nó trên trang."
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog vẫn đang dịch một phần của trang này."
+  },
+  "exportWhatIsTranslated": {
+    "message": "Xuất phần đã dịch"
+  },
+  "waitForTranslation": {
+    "message": "Chờ dịch xong"
+  },
+  "cancelExport": {
+    "message": "Hủy"
+  },
+  "translateWholePage": {
+    "message": "Dịch toàn trang rồi xuất"
+  },
+  "completionScrollConfirm": {
+    "message": "Thao tác này cuộn qua toàn bộ trang để Read Frog dịch hết, có thể tiêu tốn hạn mức dịch trả phí của bạn."
+  },
+  "startCompletionScroll": {
+    "message": "Cuộn và xuất"
+  },
+  "completionScrollRunning": {
+    "message": "Đang cuộn trang trong khi Read Frog dịch…"
+  },
+  "completionScrollTimedOut": {
+    "message": "Sau 60 giây, Read Frog vẫn đang dịch $PENDING$ đơn vị dịch.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "Vẫn xuất"
+  },
+  "exportCancelled": {
+    "message": "Đã hủy xuất."
+  },
+  "nothingTranslated": {
+    "message": "Không có bản dịch nào để xuất. Hãy dịch trang bằng Read Frog trước."
+  },
+  "noUnitFound": {
+    "message": "Read Frog đã xử lý trang này nhưng không tìm thấy bản dịch nào. Có thể Read Frog đã thay đổi cách hiển thị bản dịch."
+  },
+  "reportReadFrogChange": {
+    "message": "Báo cáo"
+  }
+}

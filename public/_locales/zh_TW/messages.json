@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "Read Frog 匯出工具"
+  },
+  "extDescription": {
+    "message": "將 Read Frog 翻譯過的網頁匯出為 Markdown"
+  },
+  "downloadMarkdown": {
+    "message": "下載 Markdown"
+  },
+  "saveToObsidian": {
+    "message": "儲存到 Obsidian"
+  },
+  "exportDownloaded": {
+    "message": "已下載 Markdown。$TOTAL$ 個翻譯單元中有 $TRANSLATED$ 個已翻譯。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "已開啟 Obsidian，筆記已複製到剪貼簿。$TOTAL$ 個翻譯單元中有 $TRANSLATED$ 個已翻譯。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "筆記已複製到剪貼簿。按「在 Obsidian 中開啟」即可建立筆記。$TOTAL$ 個翻譯單元中有 $TRANSLATED$ 個已翻譯。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "在 Obsidian 中開啟"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "無法開啟 Obsidian。筆記仍在剪貼簿中，你可以手動貼上。"
+  },
+  "exportFailed": {
+    "message": "匯出失敗。請重新載入頁面後再試一次。"
+  },
+  "commandExportMarkdown": {
+    "message": "匯出 Markdown"
+  },
+  "settingsVaultName": {
+    "message": "Obsidian 儲存庫名稱"
+  },
+  "settingsVaultNameHint": {
+    "message": "留空則改為下載 Markdown 檔案。"
+  },
+  "settingsFolderPath": {
+    "message": "儲存庫中的資料夾"
+  },
+  "settingsLayout": {
+    "message": "版面"
+  },
+  "layoutOriginalQuoted": {
+    "message": "引用原文"
+  },
+  "layoutOriginalOmitted": {
+    "message": "只要譯文"
+  },
+  "layoutOriginalFolded": {
+    "message": "摺疊原文"
+  },
+  "settingsExportScope": {
+    "message": "匯出範圍"
+  },
+  "exportScopeArticle": {
+    "message": "只匯出正文"
+  },
+  "exportScopeWholePage": {
+    "message": "整頁"
+  },
+  "settingsSaved": {
+    "message": "設定已儲存。"
+  },
+  "settingsSaveFailed": {
+    "message": "無法儲存設定，請再試一次。"
+  },
+  "exportPdf": {
+    "message": "匯出 PDF"
+  },
+  "printPageOpened": {
+    "message": "已開啟列印頁面。"
+  },
+  "commandExportPdf": {
+    "message": "匯出 PDF"
+  },
+  "nothingToPrint": {
+    "message": "沒有可列印的內容。請從彈出視窗重新匯出頁面。"
+  },
+  "originalUnavailable": {
+    "message": "無法取得原文：Read Frog 的純譯文模式已在頁面上取代了原文。"
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog 仍在翻譯這個頁面的部分內容。"
+  },
+  "exportWhatIsTranslated": {
+    "message": "匯出已翻譯的部分"
+  },
+  "waitForTranslation": {
+    "message": "等待翻譯完成"
+  },
+  "cancelExport": {
+    "message": "取消"
+  },
+  "translateWholePage": {
+    "message": "翻譯整頁後再匯出"
+  },
+  "completionScrollConfirm": {
+    "message": "這會捲動整個頁面，讓 Read Frog 翻譯全部內容，可能會用掉你的付費翻譯額度。"
+  },
+  "startCompletionScroll": {
+    "message": "捲動並匯出"
+  },
+  "completionScrollRunning": {
+    "message": "正在捲動頁面，讓 Read Frog 翻譯…"
+  },
+  "completionScrollTimedOut": {
+    "message": "過了 60 秒，Read Frog 仍有 $PENDING$ 個翻譯單元在翻譯中。",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "仍要匯出"
+  },
+  "exportCancelled": {
+    "message": "已取消匯出。"
+  },
+  "nothingTranslated": {
+    "message": "沒有已翻譯的內容可匯出。請先用 Read Frog 翻譯頁面。"
+  },
+  "noUnitFound": {
+    "message": "Read Frog 處理過這個頁面，但找不到任何譯文。Read Frog 可能改變了顯示譯文的方式。"
+  },
+  "reportReadFrogChange": {
+    "message": "回報問題"
+  }
+}

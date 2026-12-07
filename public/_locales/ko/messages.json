@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "Read Frog 내보내기 도구"
+  },
+  "extDescription": {
+    "message": "Read Frog로 번역한 페이지를 Markdown으로 내보내기"
+  },
+  "downloadMarkdown": {
+    "message": "Markdown 다운로드"
+  },
+  "saveToObsidian": {
+    "message": "Obsidian에 저장"
+  },
+  "exportDownloaded": {
+    "message": "Markdown을 다운로드했습니다. 번역 단위 $TOTAL$개 중 $TRANSLATED$개가 번역되었습니다.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Obsidian을 열었습니다. 노트가 클립보드에 있습니다. 번역 단위 $TOTAL$개 중 $TRANSLATED$개가 번역되었습니다.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "노트를 클립보드에 복사했습니다. 'Obsidian에서 열기'를 클릭하면 노트가 만들어집니다. 번역 단위 $TOTAL$개 중 $TRANSLATED$개가 번역되었습니다.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Obsidian에서 열기"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Obsidian을 열 수 없습니다. 노트가 아직 클립보드에 있으니 직접 붙여 넣을 수 있습니다."
+  },
+  "exportFailed": {
+    "message": "내보내기에 실패했습니다. 페이지를 새로고침한 후 다시 시도하세요."
+  },
+  "commandExportMarkdown": {
+    "message": "Markdown 내보내기"
+  },
+  "settingsVaultName": {
+    "message": "Obsidian 보관소 이름"
+  },
+  "settingsVaultNameHint": {
+    "message": "비워 두면 Markdown 파일을 대신 다운로드합니다."
+  },
+  "settingsFolderPath": {
+    "message": "보관소 안의 폴더"
+  },
+  "settingsLayout": {
+    "message": "레이아웃"
+  },
+  "layoutOriginalQuoted": {
+    "message": "원문 인용"
+  },
+  "layoutOriginalOmitted": {
+    "message": "원문 생략"
+  },
+  "layoutOriginalFolded": {
+    "message": "원문 접기"
+  },
+  "settingsExportScope": {
+    "message": "내보내기 범위"
+  },
+  "exportScopeArticle": {
+    "message": "본문만"
+  },
+  "exportScopeWholePage": {
+    "message": "페이지 전체"
+  },
+  "settingsSaved": {
+    "message": "설정을 저장했습니다."
+  },
+  "settingsSaveFailed": {
+    "message": "설정을 저장할 수 없습니다. 다시 시도하세요."
+  },
+  "exportPdf": {
+    "message": "PDF 내보내기"
+  },
+  "printPageOpened": {
+    "message": "인쇄 페이지를 열었습니다."
+  },
+  "commandExportPdf": {
+    "message": "PDF 내보내기"
+  },
+  "nothingToPrint": {
+    "message": "인쇄할 내용이 없습니다. 팝업에서 페이지를 다시 내보내세요."
+  },
+  "originalUnavailable": {
+    "message": "원문을 사용할 수 없습니다. Read Frog의 번역문 전용 모드가 페이지에서 원문을 대체했습니다."
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog가 아직 이 페이지의 일부를 번역하고 있습니다."
+  },
+  "exportWhatIsTranslated": {
+    "message": "번역된 부분 내보내기"
+  },
+  "waitForTranslation": {
+    "message": "번역이 끝날 때까지 기다리기"
+  },
+  "cancelExport": {
+    "message": "취소"
+  },
+  "translateWholePage": {
+    "message": "페이지 전체를 번역한 후 내보내기"
+  },
+  "completionScrollConfirm": {
+    "message": "Read Frog가 페이지 전체를 번역하도록 페이지 끝까지 스크롤합니다. 유료 번역 할당량이 사용될 수 있습니다."
+  },
+  "startCompletionScroll": {
+    "message": "스크롤 후 내보내기"
+  },
+  "completionScrollRunning": {
+    "message": "Read Frog가 번역하는 동안 페이지를 스크롤하는 중…"
+  },
+  "completionScrollTimedOut": {
+    "message": "60초가 지났지만 Read Frog가 아직 번역 단위 $PENDING$개를 번역하고 있습니다.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "그래도 내보내기"
+  },
+  "exportCancelled": {
+    "message": "내보내기를 취소했습니다."
+  },
+  "nothingTranslated": {
+    "message": "내보낼 번역이 없습니다. 먼저 Read Frog로 페이지를 번역하세요."
+  },
+  "noUnitFound": {
+    "message": "Read Frog가 이 페이지를 처리했지만 번역문을 찾을 수 없습니다. Read Frog의 번역문 표시 방식이 바뀌었을 수 있습니다."
+  },
+  "reportReadFrogChange": {
+    "message": "신고하기"
+  }
+}
