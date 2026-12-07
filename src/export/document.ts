@@ -152,6 +152,20 @@ function blocksOf(element: Element, inScope: (element: Element) => boolean): Blo
 }
 
 // Text sitting directly in the quote, between its blocks, is a paragraph too.
+function firstNonBlankText(nodes: Node[]): Node | null {
+  for (const node of nodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.textContent?.trim()) return node
+      continue
+    }
+    const walker = node.ownerDocument!.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      if (text.textContent?.trim()) return text
+    }
+  }
+  return null
+}
+
 function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Block[] {
   if (isTranslationOnlyElement(quote)) {
     return [
@@ -172,9 +186,14 @@ function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Bl
             ? [node as Element]
             : [...(node as Element).querySelectorAll("img")],
       )
-      blocks.push(...images.flatMap((image) => blocksOf(image, inScope)))
+      const firstText = firstNonBlankText(run)
+      const leads = (image: Element) =>
+        !firstText || Boolean(image.compareDocumentPosition(firstText) & Node.DOCUMENT_POSITION_FOLLOWING)
+      const imageBlocks = (placed: Element[]) => placed.flatMap((image) => blocksOf(image, inScope))
+      blocks.push(...imageBlocks(images.filter(leads)))
       const unit = unitOfNodes(quote, run)
       if (!isEmptyUnit(unit)) blocks.push(paragraphOf(unit, quote))
+      blocks.push(...imageBlocks(images.filter((image) => !leads(image))))
     }
     run = []
   }
