@@ -62,6 +62,7 @@ test("the popup reports how many units are Translated", async () => {
   const popup = await openPopupOver("unit-states")
 
   await popup.getByRole("button", { name: "Download Markdown" }).click()
+  await popup.getByRole("button", { name: "Export what is translated" }).click()
 
   await downloadedMarkdown(/^\d{4}-\d{2}-\d{2} 狐狸與狗\.md$/)
   await expect(popup.getByRole("status")).toHaveText(

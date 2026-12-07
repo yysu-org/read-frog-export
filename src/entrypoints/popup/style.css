@@ -19,3 +19,11 @@ button + button {
 #status:empty {
   display: none;
 }
+
+#incomplete-page {
+  margin-top: 12px;
+}
+
+#incomplete-page p {
+  margin: 0 0 8px;
+}

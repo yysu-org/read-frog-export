@@ -18,6 +18,7 @@ void initPopup(document, {
     const { document } = await exportActiveTab()
     await openPrintPage(document)
   },
+  isIncompletePage: async () => (await exportActiveTab()).incomplete,
   pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
 
