@@ -2,6 +2,7 @@ import { TRANSLATION_WRAPPER } from "../read-frog/selectors"
 import {
   isWrapper,
   normalizeText,
+  originalNodes,
   unitOfWrapper,
   withoutWrappers,
   type TranslationUnit,
@@ -162,27 +163,61 @@ function listOf(list: Element): ListBlock {
   return { type: "list", ordered: list.tagName === "OL", items }
 }
 
-// The Translation of every unit inside the element, or the element's own text
-// as an Untranslated unit when Read Frog left it alone. Descendants matching
-// `excluded` belong to other blocks and are left out.
+// Every unit inside the element in page order, with the element's untranslated
+// text kept as Untranslated units in between. Descendants matching `excluded`
+// belong to other blocks and are left out.
 function unitOfElement(element: Element, excluded?: string): TranslationUnit {
   const isOwn = (node: Element) => {
     const other = excluded ? node.parentElement?.closest(excluded) : null
     return !other || !element.contains(other)
   }
-  const units = [...element.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)]
-    .filter(isOwn)
-    .map(unitOfWrapper)
-  if (units.length === 0) {
-    const copy = withoutWrappers(element) as Element
-    if (excluded) copy.querySelectorAll(excluded).forEach((node) => node.remove())
-    return { original: normalizeText(copy.textContent ?? ""), originalHtml: copy.innerHTML, translation: null }
+  const wrappers = [...element.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)].filter(isOwn)
+  const unitAt = new Map<Node, TranslationUnit>()
+  const covered = new Set<Node>()
+  for (const wrapper of wrappers) {
+    const nodes = originalNodes(wrapper)
+    unitAt.set(nodes[0] ?? wrapper, unitOfWrapper(wrapper))
+    ;[...nodes, wrapper].forEach((node) => covered.add(node))
   }
-  const translations = units.flatMap((unit) => (unit.translation === null ? [] : [unit.translation]))
+
+  // Units, and runs of adjacent sibling nodes holding untranslated text.
+  const parts: (TranslationUnit | Node[])[] = []
+  const visit = (node: Node) => {
+    const unit = unitAt.get(node)
+    if (unit) parts.push(unit)
+    if (covered.has(node)) return
+    if (excluded && node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(excluded)) return
+    if ([...covered].some((coveredNode) => node.contains(coveredNode))) {
+      node.childNodes.forEach(visit)
+      return
+    }
+    const last = parts.at(-1)
+    if (Array.isArray(last) && last.at(-1) === node.previousSibling) last.push(node)
+    else parts.push([node])
+  }
+  element.childNodes.forEach(visit)
+  const units = parts
+    .map((part) => (Array.isArray(part) ? untranslatedUnit(part, excluded) : part))
+    .filter((unit) => !isEmptyUnit(unit))
+  return combinedUnit(units)
+}
+
+function untranslatedUnit(nodes: Node[], excluded?: string): TranslationUnit {
+  const container = nodes[0]!.ownerDocument!.createElement("div")
+  container.append(...nodes.map(withoutWrappers))
+  if (excluded) container.querySelectorAll(excluded).forEach((element) => element.remove())
+  return { original: normalizeText(container.textContent ?? ""), originalHtml: container.innerHTML, translation: null }
+}
+
+// A unit without a Translation reads as its Original within the combined Translation.
+function combinedUnit(units: TranslationUnit[]): TranslationUnit {
+  const translated = units.some((unit) => unit.translation !== null)
   return {
     original: units.map((unit) => unit.original).join(" "),
     originalHtml: units.map((unit) => unit.originalHtml).join(" "),
-    translation: translations.length > 0 ? translations.join(" ") : null,
+    translation: translated
+      ? units.map((unit) => unit.translation ?? unit.original).filter(Boolean).join(" ")
+      : null,
   }
 }
 

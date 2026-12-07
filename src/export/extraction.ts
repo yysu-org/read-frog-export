@@ -35,7 +35,7 @@ function translationText(wrapper: HTMLElement): string | null {
 // Read Frog appends the wrapper inside the element it translated, unless the
 // translated text is a run of inline nodes inside a container that also holds
 // blocks; then the wrapper follows the run as a sibling.
-function originalNodes(wrapper: HTMLElement): Node[] {
+export function originalNodes(wrapper: HTMLElement): Node[] {
   const parent = wrapper.parentElement
   if (!parent) return []
   const siblings = [...parent.childNodes].filter((node) => node !== wrapper)

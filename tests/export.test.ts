@@ -230,6 +230,11 @@ describe("structured page", () => {
 })
 
 describe("structured page edge cases", () => {
+  const inline = (translation: string) =>
+    `<span class="notranslate read-frog-translated-content-wrapper"><span>&nbsp;&nbsp;</span><span class="notranslate read-frog-translated-inline-content">${translation}</span></span>`
+  const block = (translation: string) =>
+    `<span class="notranslate read-frog-translated-content-wrapper"><br><span class="notranslate read-frog-translated-block-content">${translation}</span></span>`
+
   function exportBody(html: string, url = "https://example.com/notes/fox") {
     const page = new JSDOM(`<!doctype html><title>Fox</title><body>${html}</body>`, { url }).window.document
     return body(exportPage(page, { layout: "original-quoted" }, SAVED).markdown)
@@ -247,5 +252,20 @@ describe("structured page edge cases", () => {
     expect(markdown).toBe(
       ["| A | B | C |", "| --- | --- | --- |", "| x |  | y |", "| p | q | r |", "|  | s | t |", ""].join("\n"),
     )
+  })
+
+  it("keeps the untranslated text of a partially translated list item, heading or table cell", () => {
+    const markdown = exportBody(`
+      <h1>Fox</h1>
+      <h2><span>Hearing${inline("聽覺")}</span> <span>and smell</span></h2>
+      <ul><li><p>Listen first.${block("先聆聽。")}</p><p>Then wait.</p></li></ul>
+      <table>
+        <tr><th>Animal</th></tr>
+        <tr><td><p>Red fox${inline("赤狐")}</p><p>Vulpes vulpes</p></td></tr>
+      </table>`)
+
+    expect(markdown).toContain("# 聽覺 and smell\n")
+    expect(markdown).toContain("\n- 先聆聽。 Then wait.\n")
+    expect(markdown).toContain("\n| 赤狐 Vulpes vulpes<br>Red fox Vulpes vulpes |\n")
   })
 })
