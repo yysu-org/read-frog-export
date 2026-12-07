@@ -8,6 +8,9 @@
   "downloadMarkdown": {
     "message": "Download Markdown"
   },
+  "saveToObsidian": {
+    "message": "Save to Obsidian"
+  },
   "exportDownloaded": {
     "message": "Markdown downloaded. $TRANSLATED$ of $TOTAL$ units translated.",
     "placeholders": {
@@ -20,6 +23,22 @@
         "example": "6"
       }
     }
+  },
+  "exportSavedToObsidian": {
+    "message": "Opened Obsidian. Your clipboard now holds the note. $TRANSLATED$ of $TOTAL$ units translated.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Could not open Obsidian. Your clipboard still holds the note so you can paste it manually."
   },
   "exportFailed": {
     "message": "The export failed. Reload the page and try again."
