@@ -49,10 +49,15 @@ async function scrollUntilComplete(
 ): Promise<CompletionScrollResult> {
   const deadline = clock.now() + COMPLETION_SCROLL_LIMIT_MS
   let quietSince: number | null = null
+  // A page can stop scrolling short of its reported height, for example when
+  // the document itself does not scroll.
+  let stuck = false
   while (clock.now() < deadline) {
-    if (!atBottom(page)) {
+    if (!stuck && !atBottom(page)) {
       quietSince = null
-      page.scrollTo({ left, top: page.scrollPosition().top + page.viewportHeight() })
+      const before = page.scrollPosition().top
+      page.scrollTo({ left, top: before + page.viewportHeight() })
+      stuck = page.scrollPosition().top <= before
     } else if (page.pendingCount() > 0) {
       quietSince = null
     } else {
@@ -66,4 +71,21 @@ async function scrollUntilComplete(
 
 function atBottom(page: ScrollablePage): boolean {
   return page.scrollPosition().top + page.viewportHeight() >= page.pageHeight() - 1
+}
+
+export function liveScrollablePage(view: Window, pendingCount: () => number): ScrollablePage {
+  return {
+    scrollPosition: () => ({ left: view.scrollX, top: view.scrollY }),
+    // "instant" overrides a page's smooth scroll-behavior, so the position can
+    // be read back straight away.
+    scrollTo: ({ left, top }) => view.scrollTo({ left, top, behavior: "instant" }),
+    viewportHeight: () => view.innerHeight,
+    pageHeight: () => (view.document.scrollingElement ?? view.document.documentElement).scrollHeight,
+    pendingCount,
+  }
+}
+
+export const systemClock: ScrollClock = {
+  now: () => Date.now(),
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }

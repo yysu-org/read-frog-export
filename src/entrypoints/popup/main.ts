@@ -1,5 +1,6 @@
 import { browser } from "wxt/browser"
 import { createSessionPendingActionStore } from "../../commands/pending-action"
+import type { CompletionScrollResult } from "../../completion-scroll/completion-scroll"
 import { copyNoteForObsidian, hasObsidianVault, openObsidianUri } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
 import { PRINT_DOCUMENT_KEY, type PrintableDocument } from "../../export/print"
@@ -32,6 +33,7 @@ void initPopup(document, {
   // Checked before requireSomethingToExport: a page whose units are all Pending
   // is an Incomplete Page, not one with nothing to export.
   isIncompletePage: async () => (await captureActiveTab()).incomplete,
+  completionScroll: () => injectIntoActiveTab<CompletionScrollResult>("/completion-scroll.js"),
   pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
 
@@ -40,13 +42,17 @@ async function exportActiveTab(): Promise<ExportResult> {
 }
 
 async function captureActiveTab(): Promise<ExportResult> {
+  return injectIntoActiveTab<ExportResult>("/export-page.js")
+}
+
+async function injectIntoActiveTab<Result>(file: "/export-page.js" | "/completion-scroll.js"): Promise<Result> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true })
   if (tab?.id === undefined) throw new Error("No active tab")
   const [injection] = await browser.scripting.executeScript({
     target: { tabId: tab.id },
-    files: ["/export-page.js"],
+    files: [file],
   })
-  return injection!.result as ExportResult
+  return injection!.result as Result
 }
 
 async function download(result: ExportResult): Promise<void> {

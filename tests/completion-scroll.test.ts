@@ -129,4 +129,15 @@ describe("Completion Scroll", () => {
     expect(result).toEqual({ timedOut: false, pending: 0 })
     expect(fake.states()).toEqual(["translated"])
   })
+
+  it("treats a page that stops scrolling short of its height as its bottom", async () => {
+    const fake = fakePage({ height: 5000, units: [{ top: 100, translateMs: 1000 }] })
+    const scrollTo = fake.page.scrollTo
+    fake.page.scrollTo = (position) => scrollTo({ ...position, top: Math.min(position.top, 2000) })
+
+    const result = await completionScroll(fake.page, fake.clock)
+
+    expect(result).toEqual({ timedOut: false, pending: 0 })
+    expect(fake.elapsed()).toBeLessThan(10_000)
+  })
 })

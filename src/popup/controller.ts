@@ -4,6 +4,7 @@ import {
   type PendingAction,
   type PendingActionStore,
 } from "../commands/pending-action"
+import type { CompletionScrollResult } from "../completion-scroll/completion-scroll"
 import { ObsidianOpenError } from "../destinations/obsidian"
 import type { ExportResult, NothingToExport } from "../export/export-page"
 
@@ -37,13 +38,16 @@ export interface PopupDeps {
   // Whether the active tab is an Incomplete Page. When absent, every page is
   // treated as complete.
   isIncompletePage?: () => Promise<boolean>
+  // Runs a Completion Scroll on the active tab. When absent, waiting for
+  // translation is unavailable.
+  completionScroll?: () => Promise<CompletionScrollResult>
   pendingActions: PendingActionStore
   loadDestination?: () => Promise<MarkdownDestination>
 }
 
-// "wait" is offered once the Completion Scroll exists (#12); until then its
-// button stays disabled.
 export type IncompletePageChoice = "export-translated" | "wait" | "cancel"
+type ConfirmationChoice = "start" | "cancel"
+type TimeoutChoice = "export-anyway" | "cancel"
 
 export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
   const status = doc.querySelector<HTMLElement>("#status")!
@@ -85,12 +89,25 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
       },
     },
   }
-  const buttons = Object.values(exports).map((entry) => entry.button)
+  const translateWholePageButton = doc.querySelector<HTMLButtonElement>("#translate-whole-page")!
+  translateWholePageButton.hidden = !deps.completionScroll
+  const buttons = [...Object.values(exports).map((entry) => entry.button), translateWholePageButton]
   const prompt = doc.querySelector<HTMLElement>("#incomplete-page")!
   const choices: Record<IncompletePageChoice, HTMLButtonElement> = {
     "export-translated": doc.querySelector<HTMLButtonElement>("#export-translated")!,
     wait: doc.querySelector<HTMLButtonElement>("#wait-for-translation")!,
     cancel: doc.querySelector<HTMLButtonElement>("#cancel-export")!,
+  }
+  choices.wait.disabled = !deps.completionScroll
+  const confirmation = doc.querySelector<HTMLElement>("#completion-scroll-confirm")!
+  const confirmationChoices: Record<ConfirmationChoice, HTMLButtonElement> = {
+    start: doc.querySelector<HTMLButtonElement>("#start-completion-scroll")!,
+    cancel: doc.querySelector<HTMLButtonElement>("#cancel-completion-scroll")!,
+  }
+  const timeout = doc.querySelector<HTMLElement>("#completion-scroll-timeout")!
+  const timeoutChoices: Record<TimeoutChoice, HTMLButtonElement> = {
+    "export-anyway": doc.querySelector<HTMLButtonElement>("#export-anyway")!,
+    cancel: doc.querySelector<HTMLButtonElement>("#cancel-after-timeout")!,
   }
 
   function markdownStatus(summary: ExportSummary): string {
@@ -117,17 +134,31 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     }
   }
 
-  function askAboutIncompletePage(): Promise<IncompletePageChoice> {
-    prompt.hidden = false
+  function ask<Choice extends string>(group: HTMLElement, buttons: Record<Choice, HTMLButtonElement>): Promise<Choice> {
+    group.hidden = false
     return new Promise((resolve) => {
-      for (const [choice, button] of Object.entries(choices) as [IncompletePageChoice, HTMLButtonElement][]) {
+      for (const [choice, button] of Object.entries(buttons) as [Choice, HTMLButtonElement][]) {
         button.onclick = () => {
-          for (const choiceButton of Object.values(choices)) choiceButton.onclick = null
-          prompt.hidden = true
+          for (const choiceButton of Object.values<HTMLButtonElement>(buttons)) choiceButton.onclick = null
+          group.hidden = true
           resolve(choice)
         }
       }
     })
+  }
+
+  // Whether to go on with the export.
+  async function runCompletionScroll(): Promise<boolean> {
+    if ((await ask(confirmation, confirmationChoices)) === "cancel") return false
+    status.textContent = deps.message("completionScrollRunning")
+    const { timedOut, pending } = await deps.completionScroll!()
+    status.textContent = ""
+    if (!timedOut) return true
+    doc.querySelector("#completion-scroll-timeout-message")!.textContent = deps.message(
+      "completionScrollTimedOut",
+      [String(pending)],
+    )
+    return (await ask(timeout, timeoutChoices)) === "export-anyway"
   }
 
   function showNothingToExport(reason: NothingToExport): void {
@@ -143,20 +174,22 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     status.replaceChildren(`${deps.message("noUnitFound")} `, report)
   }
 
-  async function runExport(action: PendingAction, clicked: boolean): Promise<void> {
+  // scrollFirst: the "translate the whole page, then export" action, which
+  // runs a Completion Scroll whether or not the page is an Incomplete Page.
+  async function runExport(action: PendingAction, clicked: boolean, scrollFirst = false): Promise<void> {
     for (const button of buttons) button.disabled = true
     openInObsidianButton.hidden = true
     openInObsidianButton.onclick = null
     status.textContent = ""
     try {
-      if (await deps.isIncompletePage?.()) {
-        const choice = await askAboutIncompletePage()
-        if (choice === "cancel") {
-          status.textContent = deps.message("exportCancelled")
-          return
-        }
+      const choice = scrollFirst ? "wait" : (await deps.isIncompletePage?.()) ? await ask(prompt, choices) : null
+      if (choice === "cancel" || (choice === "wait" && !(await runCompletionScroll()))) {
+        status.textContent = deps.message("exportCancelled")
+        return
       }
-      status.textContent = await exports[action].run(clicked)
+      // Chromium's user activation from the click lapses within seconds, long
+      // before a Completion Scroll ends.
+      status.textContent = await exports[action].run(clicked && choice !== "wait")
     } catch (error) {
       if (error instanceof NothingToExportError) {
         showNothingToExport(error.reason)
@@ -176,6 +209,10 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
       void runExport(action, true)
     })
   }
+
+  translateWholePageButton.addEventListener("click", () => {
+    void runExport(MARKDOWN_EXPORT_COMMAND, true, true)
+  })
 
   const pendingAction = await deps.pendingActions.consume()
   if (pendingAction !== null) {
