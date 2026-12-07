@@ -1,8 +1,13 @@
-import { TRANSLATION_WRAPPER } from "../read-frog/selectors"
+import { TRANSLATION_ONLY_MARKER, TRANSLATION_WRAPPER } from "../read-frog/selectors"
 import {
+  isReadFrogUi,
+  isTranslationOnlyElement,
+  isUntranslatedParagraph,
   isWrapper,
   normalizeText,
   originalNodes,
+  unitOfTranslationOnlyElement,
+  unitOfUntranslatedParagraph,
   unitOfWrapper,
   detachedCopy,
   type TranslationUnit,
@@ -82,7 +87,7 @@ export function buildDocument(
 
   return {
     ...page,
-    title: top.unit.translation ?? top.unit.original,
+    title: top.unit.translation ?? top.unit.original ?? page.title,
     originalTitle: top.unit.translation !== null && top.unit.original ? top.unit.original : null,
     blocks: blocks
       .filter((block) => block !== top)
@@ -92,12 +97,15 @@ export function buildDocument(
   }
 }
 
-function blocksIn(container: Element): Block[] {
+// Open shadow roots are walked; iframes are not, since only their element is
+// part of this document.
+function blocksIn(container: ParentNode): Block[] {
   return [...container.children].flatMap(blocksOf)
 }
 
 function blocksOf(element: Element): Block[] {
-  if (isWrapper(element)) return [{ type: "paragraph", unit: unitOfWrapper(element as HTMLElement) }]
+  if (isReadFrogUi(element)) return []
+  if (isWrapper(element)) return [{ type: "paragraph", unit: unitOfWrapper(element) }]
   if (HEADING_TAGS.has(element.tagName)) {
     return [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
   }
@@ -109,7 +117,13 @@ function blocksOf(element: Element): Block[] {
     const image = element as HTMLImageElement
     return [{ type: "image", src: image.src, alt: image.alt }]
   }
-  return blocksIn(element)
+  if (isTranslationOnlyElement(element)) {
+    return [{ type: "paragraph", unit: unitOfTranslationOnlyElement(element) }, ...blocksIn(element)]
+  }
+  if (isUntranslatedParagraph(element)) {
+    return [{ type: "paragraph", unit: unitOfUntranslatedParagraph(element) }, ...blocksIn(element)]
+  }
+  return [...(element.shadowRoot ? blocksIn(element.shadowRoot) : []), ...blocksIn(element)]
 }
 
 // Markdown cannot merge cells, so a cell spanning several positions keeps the
@@ -138,7 +152,7 @@ function tableRows(table: HTMLTableElement): TranslationUnit[][] {
 }
 
 function emptyUnit(): TranslationUnit {
-  return { original: "", originalHtml: "", translation: null }
+  return { state: "untranslated", original: "", originalHtml: "", translation: null }
 }
 
 function codeOf(pre: Element): CodeBlock {
@@ -163,21 +177,23 @@ function listOf(list: Element): ListBlock {
   return { type: "list", ordered: list.tagName === "OL", items }
 }
 
+const UNITS = `${TRANSLATION_WRAPPER}, ${TRANSLATION_ONLY_MARKER}`
+
 // Every unit inside the element in page order, with the element's untranslated
 // text kept as Untranslated units in between. Descendants matching `excluded`
 // belong to other blocks and are left out.
 function unitOfElement(element: Element, excluded?: string): TranslationUnit {
+  if (isTranslationOnlyElement(element)) return unitOfTranslationOnlyElement(element, excluded)
   const isOwn = (node: Element) => {
     const other = excluded ? node.parentElement?.closest(excluded) : null
-    return !other || !element.contains(other)
+    return (!other || !element.contains(other)) && !node.parentElement?.closest(UNITS)
   }
-  const wrappers = [...element.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)].filter(isOwn)
   const unitAt = new Map<Node, TranslationUnit>()
   const covered = new Set<Node>()
-  for (const wrapper of wrappers) {
-    const nodes = originalNodes(wrapper)
-    unitAt.set(nodes[0] ?? wrapper, unitOfWrapper(wrapper))
-    ;[...nodes, wrapper].forEach((node) => covered.add(node))
+  for (const node of [...element.querySelectorAll<HTMLElement>(UNITS)].filter(isOwn)) {
+    const nodes = isWrapper(node) ? [...originalNodes(node), node] : [node]
+    unitAt.set(nodes[0]!, isWrapper(node) ? unitOfWrapper(node) : unitOfTranslationOnlyElement(node, excluded))
+    nodes.forEach((coveredNode) => covered.add(coveredNode))
   }
 
   // Units, and runs of adjacent sibling nodes holding untranslated text.
@@ -186,7 +202,10 @@ function unitOfElement(element: Element, excluded?: string): TranslationUnit {
     const unit = unitAt.get(node)
     if (unit) parts.push(unit)
     if (covered.has(node)) return
-    if (excluded && node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(excluded)) return
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if (isReadFrogUi(node as Element)) return
+      if (excluded && (node as Element).matches(excluded)) return
+    }
     if ([...covered].some((coveredNode) => node.contains(coveredNode))) {
       node.childNodes.forEach(visit)
       return
@@ -199,25 +218,34 @@ function unitOfElement(element: Element, excluded?: string): TranslationUnit {
   const units = parts
     .map((part) => (Array.isArray(part) ? untranslatedUnit(part, excluded) : part))
     .filter((unit) => !isEmptyUnit(unit))
+  if (units.length === 0) return { state: "untranslated", original: "", originalHtml: "", translation: null }
   return combinedUnit(units)
 }
 
 function untranslatedUnit(nodes: Node[], excluded?: string): TranslationUnit {
   const container = nodes[0]!.ownerDocument!.createElement("div")
-  container.append(...nodes.map(detachedCopy))
+  container.append(...nodes.map((node) => detachedCopy(node)))
   if (excluded) container.querySelectorAll(excluded).forEach((element) => element.remove())
-  return { original: normalizeText(container.textContent ?? ""), originalHtml: container.innerHTML, translation: null }
+  return {
+    state: "untranslated",
+    original: normalizeText(container.textContent ?? ""),
+    originalHtml: container.innerHTML,
+    translation: null,
+  }
 }
 
-// A unit without a Translation reads as its Original within the combined Translation.
+// Within a combined Translation, a unit without a Translation reads as its Original.
 function combinedUnit(units: TranslationUnit[]): TranslationUnit {
+  const joined = (values: (string | null)[]) => {
+    const present = values.filter((value): value is string => value !== null && value !== "")
+    return present.length > 0 ? present.join(" ") : null
+  }
   const translated = units.some((unit) => unit.translation !== null)
   return {
-    original: units.map((unit) => unit.original).join(" "),
-    originalHtml: units.map((unit) => unit.originalHtml).join(" "),
-    translation: translated
-      ? units.map((unit) => unit.translation ?? unit.original).filter(Boolean).join(" ")
-      : null,
+    state: translated ? "translated" : units[0]!.state,
+    original: joined(units.map((unit) => unit.original)),
+    originalHtml: joined(units.map((unit) => unit.originalHtml)),
+    translation: translated ? joined(units.map((unit) => unit.translation ?? unit.original)) : null,
   }
 }
 
@@ -244,7 +272,7 @@ function isEmpty(block: Block): boolean {
 }
 
 function isEmptyUnit(unit: TranslationUnit): boolean {
-  return unit.original === "" && !unit.translation
+  return !unit.original && !unit.translation
 }
 
 function topHeading(blocks: Block[]): HeadingBlock | undefined {

@@ -8,27 +8,31 @@ import type {
   TableBlock,
 } from "./document"
 import type { TranslationUnit } from "./extraction"
+import type { Layout } from "./settings"
 
 const turndown = new TurndownService({ emDelimiter: "_", strongDelimiter: "**" })
 
-export function renderMarkdown(document: ExportDocument): string {
-  return `${frontmatter(document)}\n${renderBlocks(document.blocks)}\n`
+export function renderMarkdown(document: ExportDocument, layout: Layout): string {
+  return `${frontmatter(document)}\n${renderBlocks(document.blocks, layout)}\n`
 }
 
-function renderBlocks(blocks: Block[]): string {
-  return blocks.map(renderBlock).join("\n\n")
+function renderBlocks(blocks: Block[], layout: Layout): string {
+  return blocks.map((block) => renderBlock(block, layout)).join("\n\n")
 }
 
-function renderBlock(block: Block): string {
+function renderBlock(block: Block, layout: Layout): string {
   if (block.type === "heading") return `${"#".repeat(block.level)} ${translationOnly(block.unit)}`
   if (block.type === "list") return renderList(block)
-  if (block.type === "quote") return quote(renderBlocks(block.blocks))
+  if (block.type === "quote") return quote(renderBlocks(block.blocks, layout))
   if (block.type === "code") return renderCode(block)
   if (block.type === "image") return renderImage(block)
-  if (block.type === "table") return renderTable(block)
+  if (block.type === "table") return renderTable(block, layout)
   const original = originalMarkdown(block.unit)
   if (block.unit.translation === null) return original
-  return `${quote(original)}\n\n${translationMarkdown(block.unit.translation)}`
+  const translation = translationMarkdown(block.unit.translation)
+  if (layout === "original-omitted" || block.unit.originalHtml === null) return translation
+  if (layout === "original-folded") return `${translation}\n\n${quote(`[!quote]-\n${original}`)}`
+  return `${quote(original)}\n\n${translation}`
 }
 
 // The fence is longer than any backtick run in the code, so the code is never altered.
@@ -47,20 +51,22 @@ function renderImage(image: ImageBlock): string {
   return `![${alt}](${src})`
 }
 
-function renderTable(table: TableBlock): string {
+function renderTable(table: TableBlock, layout: Layout): string {
   const columns = Math.max(...table.rows.map((row) => row.length))
   const line = (cells: string[]) =>
     `| ${Array.from({ length: columns }, (_, index) => cells[index] ?? "").join(" | ")} |`
-  const [header = [], ...body] = table.rows.map((row) => row.map(renderCell))
+  const [header = [], ...body] = table.rows.map((row) => row.map((unit) => renderCell(unit, layout)))
   return [line(header), line(Array(columns).fill("---")), ...body.map(line)].join("\n")
 }
 
-function renderCell(unit: TranslationUnit): string {
+function renderCell(unit: TranslationUnit, layout: Layout): string {
   const original = originalMarkdown(unit)
   const cell =
     unit.translation === null
       ? original
-      : [translationMarkdown(unit.translation), original].filter(Boolean).join("<br>")
+      : layout === "original-omitted"
+        ? translationMarkdown(unit.translation)
+        : [translationMarkdown(unit.translation), original].filter(Boolean).join("<br>")
   return cell.replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|")
 }
 
@@ -87,10 +93,10 @@ function translationOnly(unit: TranslationUnit): string {
 }
 
 function originalMarkdown(unit: TranslationUnit): string {
-  return turndown.turndown(unit.originalHtml)
+  return unit.originalHtml === null ? "" : turndown.turndown(unit.originalHtml)
 }
 
-// A Bilingual Mode Translation is plain text, so nothing in it may read as Markdown.
+// A Translation is rendered as plain text, so nothing in it may read as Markdown.
 function translationMarkdown(translation: string): string {
   return turndown.escape(translation)
 }

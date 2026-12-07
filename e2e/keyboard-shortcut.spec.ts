@@ -90,7 +90,7 @@ test("runs Markdown export on popup load when a pending action is queued and con
   const markdown = readFileSync(join(downloads, fileName!), "utf8")
   expect(markdown).toContain('title: "狐狸與狗"')
   expect(markdown).toContain("> The quick brown fox jumps over the lazy dog.\n\n敏捷的棕色狐狸跳過了懶狗。")
-  await expect(popup.getByRole("status")).toHaveText("Markdown downloaded.")
+  await expect(popup.getByRole("status")).toHaveText("Markdown downloaded. 2 of 2 units translated.")
 
   // Opening the popup again must not re-run the consumed pending action.
   const secondPopup = await context.newPage()

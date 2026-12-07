@@ -12,6 +12,10 @@ button {
   cursor: pointer;
 }
 
+button + button {
+  margin-top: 8px;
+}
+
 #status:empty {
   display: none;
 }

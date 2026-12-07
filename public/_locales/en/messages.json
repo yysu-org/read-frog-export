@@ -9,12 +9,73 @@
     "message": "Download Markdown"
   },
   "exportDownloaded": {
-    "message": "Markdown downloaded."
+    "message": "Markdown downloaded. $TRANSLATED$ of $TOTAL$ units translated.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
   },
   "exportFailed": {
     "message": "The export failed. Reload the page and try again."
   },
   "commandExportMarkdown": {
     "message": "Export Markdown"
+  },
+  "settingsVaultName": {
+    "message": "Obsidian vault name"
+  },
+  "settingsVaultNameHint": {
+    "message": "Leave empty to download Markdown files instead."
+  },
+  "settingsFolderPath": {
+    "message": "Folder in the vault"
+  },
+  "settingsLayout": {
+    "message": "Layout"
+  },
+  "layoutOriginalQuoted": {
+    "message": "Original Quoted"
+  },
+  "layoutOriginalOmitted": {
+    "message": "Original Omitted"
+  },
+  "layoutOriginalFolded": {
+    "message": "Original Folded"
+  },
+  "settingsExportScope": {
+    "message": "Export Scope"
+  },
+  "exportScopeArticle": {
+    "message": "Main article only"
+  },
+  "exportScopeWholePage": {
+    "message": "Whole page"
+  },
+  "settingsSaved": {
+    "message": "Settings saved."
+  },
+  "settingsSaveFailed": {
+    "message": "The settings could not be saved. Try again."
+  },
+  "exportPdf": {
+    "message": "Export PDF"
+  },
+  "printPageOpened": {
+    "message": "Print page opened."
+  },
+  "commandExportPdf": {
+    "message": "Export PDF"
+  },
+  "nothingToPrint": {
+    "message": "Nothing to print. Export the page again from the popup."
+  },
+  "originalUnavailable": {
+    "message": "The original text is unavailable: Read Frog's Translation-only Mode replaced it on the page."
   }
 }
