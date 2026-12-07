@@ -81,8 +81,9 @@ const HEADING_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6"])
 export function buildDocument(
   root: Element,
   page: { title: string; source: string; saved: Date },
+  inScope: (element: Element) => boolean = () => true,
 ): ExportDocument {
-  const blocks = tidy(blocksIn(root))
+  const blocks = tidy(blocksIn(root, inScope))
   const top = topHeading(blocks)
   if (!top) return { ...page, originalTitle: null, blocks }
 
@@ -100,43 +101,59 @@ export function buildDocument(
 
 // Open shadow roots are walked; iframes are not, since only their element is
 // part of this document.
-function blocksIn(container: ParentNode): Block[] {
-  return [...container.children].flatMap(blocksOf)
+function blocksIn(container: ParentNode, inScope: (element: Element) => boolean): Block[] {
+  return [...container.children].flatMap((child) => blocksOf(child, inScope))
 }
 
-function blocksOf(element: Element): Block[] {
+function blocksOf(element: Element, inScope: (element: Element) => boolean): Block[] {
   if (isReadFrogUi(element)) return []
-  if (isWrapper(element)) return [paragraphOf(unitOfWrapper(element), element)]
+  if (isWrapper(element)) return inScope(element) ? [paragraphOf(unitOfWrapper(element), element)] : []
   if (HEADING_TAGS.has(element.tagName)) {
-    return [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
+    return inScope(element)
+      ? [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
+      : []
   }
-  if (element.tagName === "UL" || element.tagName === "OL") return [listOf(element)]
-  if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: quoteBlocks(element) }]
-  if (element.tagName === "PRE") return [codeOf(element)]
-  if (element.tagName === "TABLE") return [{ type: "table", rows: tableRows(element as HTMLTableElement) }]
+  if (element.tagName === "UL" || element.tagName === "OL") return inScope(element) ? [listOf(element)] : []
+  if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: quoteBlocks(element, inScope) }]
+  if (element.tagName === "PRE") return inScope(element) ? [codeOf(element)] : []
+  if (element.tagName === "TABLE") {
+    return inScope(element) ? [{ type: "table", rows: tableRows(element as HTMLTableElement) }] : []
+  }
   if (element.tagName === "IMG") {
+    if (!inScope(element)) return []
     const image = element as HTMLImageElement
     // The source the browser picked from srcset or <picture>, when it has picked one.
     return [{ type: "image", src: image.currentSrc || image.src, alt: image.alt }]
   }
   if (isTranslationOnlyElement(element)) {
-    return [{ type: "paragraph", unit: unitOfTranslationOnlyElement(element) }, ...blocksIn(element)]
+    return [
+      ...(inScope(element)
+        ? [{ type: "paragraph" as const, unit: unitOfTranslationOnlyElement(element) }]
+        : []),
+      ...blocksIn(element, inScope),
+    ]
   }
   if (isUntranslatedParagraph(element)) {
-    return [paragraphOf(unitOfUntranslatedParagraph(element), element), ...blocksIn(element)]
+    return [
+      ...(inScope(element) ? [paragraphOf(unitOfUntranslatedParagraph(element), element)] : []),
+      ...blocksIn(element, inScope),
+    ]
   }
-  return [...(element.shadowRoot ? blocksIn(element.shadowRoot) : []), ...blocksIn(element)]
+  return [...(element.shadowRoot ? blocksIn(element.shadowRoot, inScope) : []), ...blocksIn(element, inScope)]
 }
 
 // Text sitting directly in the quote, between its blocks, is a paragraph too.
-function quoteBlocks(quote: Element): Block[] {
+function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Block[] {
   if (isTranslationOnlyElement(quote)) {
-    return [{ type: "paragraph", unit: unitOfTranslationOnlyElement(quote) }, ...blocksIn(quote)]
+    return [
+      ...(inScope(quote) ? [{ type: "paragraph" as const, unit: unitOfTranslationOnlyElement(quote) }] : []),
+      ...blocksIn(quote, inScope),
+    ]
   }
   const blocks: Block[] = []
   let run: Node[] = []
   const flush = () => {
-    if (run.length > 0) blocks.push({ type: "paragraph", unit: unitOfNodes(quote, run) })
+    if (run.length > 0 && inScope(quote)) blocks.push({ type: "paragraph", unit: unitOfNodes(quote, run) })
     run = []
   }
   for (const node of quote.childNodes) {
@@ -147,7 +164,7 @@ function quoteBlocks(quote: Element): Block[] {
       continue
     }
     flush()
-    if (node.nodeType === Node.ELEMENT_NODE) blocks.push(...blocksOf(node as Element))
+    if (node.nodeType === Node.ELEMENT_NODE) blocks.push(...blocksOf(node as Element, inScope))
   }
   flush()
   return blocks

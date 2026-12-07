@@ -30,9 +30,13 @@ const BLOCK_TAGS = new Set([
 // Elements that hold a unit of their own.
 export const UNIT_ROOT = `${TRANSLATION_WRAPPER}, ${TRANSLATION_ONLY_MARKER}, ${PARAGRAPH}`
 
-export function findTranslationUnits(root: ParentNode): TranslationUnit[] {
+export function findTranslationUnits(
+  root: ParentNode,
+  inScope: (element: Element) => boolean = () => true,
+): TranslationUnit[] {
   const units: TranslationUnit[] = []
   for (const element of elementsInPageOrder(root)) {
+    if (!inScope(element)) continue
     if (isWrapper(element)) units.push(unitOfWrapper(element))
     else if (isTranslationOnlyElement(element)) units.push(unitOfTranslationOnlyElement(element))
     else if (isUntranslatedParagraph(element)) units.push(unitOfUntranslatedParagraph(element))
