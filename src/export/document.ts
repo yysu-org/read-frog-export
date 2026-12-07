@@ -385,15 +385,17 @@ function combinedUnit(units: TranslationUnit[]): TranslationUnit {
   }
 }
 
-// Drops empty blocks and repeats of a block already seen.
+// Drops empty blocks and repeats of the block just before, so a passage the
+// page repeats further on is kept.
 function tidy(blocks: Block[]): Block[] {
-  const seen = new Set<string>()
+  let previous: string | null = null
   return blocks
     .map((block) => (block.type === "quote" ? { ...block, blocks: tidy(block.blocks) } : block))
     .filter((block) => {
+      if (isEmpty(block)) return false
       const key = JSON.stringify(block)
-      if (isEmpty(block) || seen.has(key)) return false
-      seen.add(key)
+      if (key === previous) return false
+      previous = key
       return true
     })
 }

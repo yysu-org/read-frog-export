@@ -368,6 +368,14 @@ describe("structured page", () => {
     expect(markdown.split("> A fox can hear a mouse under snow.")).toHaveLength(2)
   })
 
+  it("keeps a passage repeated later in the page and drops only an immediate repeat", () => {
+    const result = exportPage(loadFixture("repeated-passages.html"), { layout: "original-omitted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      ["狐狸聽見老鼠了嗎？", "", "是的。", "", "牠抓到老鼠了嗎？", "", "是的。", "", "牠抓到老鼠了嗎？", ""].join("\n"),
+    )
+  })
+
   it("removes empty blocks", () => {
     const lines = body(exportStructured().markdown).split("\n")
 
