@@ -36,6 +36,7 @@ const SETTLE_MS = 1000
 export async function completionScroll(page: ScrollablePage, clock: ScrollClock): Promise<CompletionScrollResult> {
   const original = page.scrollPosition()
   try {
+    page.scrollTo({ left: original.left, top: 0 })
     return await scrollUntilComplete(page, clock, original.left)
   } finally {
     page.scrollTo(original)

@@ -66,6 +66,20 @@ function fakePage(options: { height: number; units: FakeUnit[]; start?: number }
 }
 
 describe("Completion Scroll", () => {
+  it("also translates the part of the page above where the reader stopped", async () => {
+    const units = [
+      { top: 100, translateMs: 2000 },
+      { top: 4500, translateMs: 2000 },
+    ]
+    const fake = fakePage({ height: 5000, units, start: 3500 })
+
+    const result = await completionScroll(fake.page, fake.clock)
+
+    expect(result).toEqual({ timedOut: false, pending: 0 })
+    expect(fake.states()).toEqual(["translated", "translated"])
+    expect(fake.position()).toEqual({ left: 0, top: 3500 })
+  })
+
   it("scrolls to the bottom so every unit gets translated, then reports nothing Pending", async () => {
     const units = [
       { top: 100, translateMs: 2000 },
