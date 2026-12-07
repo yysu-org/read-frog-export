@@ -27,8 +27,9 @@ void initPopup(document, {
     return result
   },
   exportPdf: async () => {
-    const { document } = await exportActiveTab()
-    await openPrintPage(document)
+    const result = await exportActiveTab()
+    await openPrintPage(result.document)
+    return result
   },
   // Checked before requireSomethingToExport: a page whose units are all Pending
   // is an Incomplete Page, not one with nothing to export.

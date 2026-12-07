@@ -104,6 +104,19 @@
   "printPageOpened": {
     "message": "印刷ページを開きました。"
   },
+  "unitsTranslated": {
+    "message": "翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
   "commandExportPdf": {
     "message": "PDF をエクスポート"
   },

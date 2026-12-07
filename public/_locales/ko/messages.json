@@ -104,6 +104,19 @@
   "printPageOpened": {
     "message": "인쇄 페이지를 열었습니다."
   },
+  "unitsTranslated": {
+    "message": "번역 단위 $TOTAL$개 중 $TRANSLATED$개가 번역되었습니다.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
   "commandExportPdf": {
     "message": "PDF 내보내기"
   },

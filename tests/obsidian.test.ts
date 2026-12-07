@@ -177,7 +177,7 @@ describe("popup Obsidian destination", () => {
       message: getMessage,
       loadDestination: async () => "obsidian",
       exportMarkdown: async () => SUMMARY,
-      exportPdf: async () => {},
+      exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
       pendingActions: emptyPendingActions,
     })
     expect(obsidianDoc.querySelector("#export-markdown")!.textContent).toBe("Save to Obsidian")
@@ -187,7 +187,7 @@ describe("popup Obsidian destination", () => {
       message: getMessage,
       loadDestination: async () => "download",
       exportMarkdown: async () => SUMMARY,
-      exportPdf: async () => {},
+      exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
       pendingActions: emptyPendingActions,
     })
     expect(downloadDoc.querySelector("#export-markdown")!.textContent).toBe("Download Markdown")
@@ -199,7 +199,7 @@ describe("popup Obsidian destination", () => {
       message: getMessage,
       loadDestination: async () => "obsidian",
       exportMarkdown: async () => SUMMARY,
-      exportPdf: async () => {},
+      exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
       pendingActions: emptyPendingActions,
     })
 
@@ -223,7 +223,7 @@ describe("popup Obsidian destination", () => {
         exportMarkdown: async () => {
           throw new ObsidianOpenError(new Error("No handler"))
         },
-        exportPdf: async () => {},
+        exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
         pendingActions: emptyPendingActions,
       })
 
@@ -262,7 +262,7 @@ describe("popup Obsidian destination without a click in the popup", () => {
       message: getMessage,
       loadDestination: async () => "obsidian",
       exportMarkdown: async () => ({ ...SUMMARY, openInObsidian }),
-      exportPdf: async () => {},
+      exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
       pendingActions: pendingMarkdownExport(),
     })
 
@@ -300,7 +300,7 @@ describe("popup Obsidian destination without a click in the popup", () => {
             throw new ObsidianOpenError(new Error("No handler"))
           },
         }),
-        exportPdf: async () => {},
+        exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
         pendingActions: pendingMarkdownExport(),
       })
 
@@ -324,7 +324,7 @@ describe("popup Obsidian destination without a click in the popup", () => {
       message: getMessage,
       loadDestination: async () => "obsidian",
       exportMarkdown: async () => ({ ...SUMMARY, openInObsidian }),
-      exportPdf: async () => {},
+      exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
       pendingActions: emptyPendingActions,
     })
 

@@ -104,6 +104,19 @@
   "printPageOpened": {
     "message": "已開啟列印頁面。"
   },
+  "unitsTranslated": {
+    "message": "$TOTAL$ 個翻譯單元中有 $TRANSLATED$ 個已翻譯。",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
   "commandExportPdf": {
     "message": "匯出 PDF"
   },

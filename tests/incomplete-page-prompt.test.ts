@@ -53,7 +53,7 @@ function popupOver(page: { incomplete: boolean }, pendingActions = createMemoryS
   const deps = {
     message: getMessage,
     exportMarkdown: vi.fn(async () => PARTIAL),
-    exportPdf: vi.fn(async () => {}),
+    exportPdf: vi.fn(async () => PARTIAL),
     isIncompletePage: vi.fn(async () => page.incomplete),
     pendingActions,
   }
@@ -146,7 +146,7 @@ describe("Incomplete Page prompt", () => {
 
     ui.button("Export what is translated").click()
 
-    await vi.waitFor(() => expect(ui.status()).toBe("Print page opened."))
+    await vi.waitFor(() => expect(ui.status()).toBe("Print page opened. 1 of 6 units translated."))
     expect(deps.exportPdf).toHaveBeenCalledTimes(1)
     expect(deps.exportMarkdown).not.toHaveBeenCalled()
   })

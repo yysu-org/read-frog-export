@@ -8,7 +8,8 @@ import type { CompletionScrollResult } from "../completion-scroll/completion-scr
 import { ObsidianOpenError } from "../destinations/obsidian"
 import type { ExportResult, NothingToExport } from "../export/export-page"
 
-export type ExportSummary = Pick<ExportResult, "counts" | "originalUnavailable"> & {
+export type ExportCounts = Pick<ExportResult, "counts" | "originalUnavailable">
+export type ExportSummary = ExportCounts & {
   // Set when the note is on the clipboard and Obsidian still has to be opened.
   // Chromium launches obsidian:// only with user activation, so without a click
   // in the popup the reader opens it with the "Open in Obsidian" button.
@@ -34,7 +35,7 @@ export function requireSomethingToExport(result: ExportResult): ExportResult {
 export interface PopupDeps {
   message: (key: string, substitutions?: string[]) => string
   exportMarkdown: () => Promise<ExportSummary>
-  exportPdf: () => Promise<void>
+  exportPdf: () => Promise<ExportCounts>
   // Whether the active tab is an Incomplete Page. When absent, every page is
   // treated as complete.
   isIncompletePage?: () => Promise<boolean>
@@ -84,8 +85,8 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     [PDF_EXPORT_COMMAND]: {
       button: doc.querySelector<HTMLButtonElement>("#export-pdf")!,
       run: async () => {
-        await deps.exportPdf()
-        return deps.message("printPageOpened")
+        const counts = await deps.exportPdf()
+        return `${deps.message("printPageOpened")} ${countedStatus("unitsTranslated", counts)}`
       },
     },
   }
@@ -114,7 +115,7 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     return countedStatus(destination === "obsidian" ? "exportSavedToObsidian" : "exportDownloaded", summary)
   }
 
-  function countedStatus(key: string, { counts, originalUnavailable }: ExportSummary): string {
+  function countedStatus(key: string, { counts, originalUnavailable }: ExportCounts): string {
     const translated = deps.message(key, [String(counts.translated), String(counts.total)])
     return originalUnavailable ? `${translated} ${deps.message("originalUnavailable")}` : translated
   }

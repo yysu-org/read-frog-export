@@ -104,6 +104,19 @@
   "printPageOpened": {
     "message": "Çap səhifəsi açıldı."
   },
+  "unitsTranslated": {
+    "message": "Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
   "commandExportPdf": {
     "message": "PDF ixrac et"
   },

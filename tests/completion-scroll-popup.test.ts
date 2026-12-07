@@ -62,7 +62,7 @@ function popupOver(
   const deps = {
     message: getMessage,
     exportMarkdown: vi.fn(async (): Promise<ExportSummary> => COMPLETE),
-    exportPdf: vi.fn(async () => {}),
+    exportPdf: vi.fn(async () => COMPLETE),
     isIncompletePage: vi.fn(async () => page.incomplete && !scrolled),
     completionScroll: vi.fn(async () => {
       scrolled = true
@@ -231,7 +231,7 @@ describe("Completion Scroll from the popup", () => {
     await vi.waitFor(() => expect(ui.button("Scroll and export")).toBeDefined())
     ui.button("Scroll and export")!.click()
 
-    await vi.waitFor(() => expect(ui.status()).toBe("Print page opened."))
+    await vi.waitFor(() => expect(ui.status()).toBe("Print page opened. 6 of 6 units translated."))
     expect(deps.completionScroll).toHaveBeenCalledTimes(1)
     expect(deps.exportPdf).toHaveBeenCalledTimes(1)
     expect(deps.exportMarkdown).not.toHaveBeenCalled()
