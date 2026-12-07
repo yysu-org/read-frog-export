@@ -1,0 +1,177 @@
+{
+  "extName": {
+    "message": "Read Frog İxrac Aləti"
+  },
+  "extDescription": {
+    "message": "Read Frog ilə tərcümə olunmuş səhifələri Markdown formatına ixrac edin"
+  },
+  "downloadMarkdown": {
+    "message": "Markdown endir"
+  },
+  "saveToObsidian": {
+    "message": "Obsidian-də saxla"
+  },
+  "exportDownloaded": {
+    "message": "Markdown endirildi. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Obsidian açıldı. Qeyd artıq mübadilə buferindədir. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "Qeyd artıq mübadilə buferindədir. Qeydi yaratmaq üçün Obsidian-də aç düyməsini klikləyin. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Obsidian-də aç"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Obsidian açılmadı. Qeyd hələ də mübadilə buferindədir, onu əl ilə yapışdıra bilərsiniz."
+  },
+  "exportFailed": {
+    "message": "İxrac alınmadı. Səhifəni yeniləyib yenidən cəhd edin."
+  },
+  "commandExportMarkdown": {
+    "message": "Markdown ixrac et"
+  },
+  "settingsVaultName": {
+    "message": "Obsidian anbarının adı"
+  },
+  "settingsVaultNameHint": {
+    "message": "Əvəzində Markdown faylları endirmək üçün boş saxlayın."
+  },
+  "settingsFolderPath": {
+    "message": "Anbardakı qovluq"
+  },
+  "settingsLayout": {
+    "message": "Tərtibat"
+  },
+  "layoutOriginalQuoted": {
+    "message": "Orijinal sitat kimi"
+  },
+  "layoutOriginalOmitted": {
+    "message": "Orijinalsız"
+  },
+  "layoutOriginalFolded": {
+    "message": "Orijinal yığılmış"
+  },
+  "settingsExportScope": {
+    "message": "İxrac əhatəsi"
+  },
+  "exportScopeArticle": {
+    "message": "Yalnız əsas məqalə"
+  },
+  "exportScopeWholePage": {
+    "message": "Bütün səhifə"
+  },
+  "settingsSaved": {
+    "message": "Ayarlar saxlanıldı."
+  },
+  "settingsSaveFailed": {
+    "message": "Ayarları saxlamaq mümkün olmadı. Yenidən cəhd edin."
+  },
+  "exportPdf": {
+    "message": "PDF ixrac et"
+  },
+  "printPageOpened": {
+    "message": "Çap səhifəsi açıldı."
+  },
+  "unitsTranslated": {
+    "message": "Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "commandExportPdf": {
+    "message": "PDF ixrac et"
+  },
+  "nothingToPrint": {
+    "message": "Çap ediləcək heç nə yoxdur. Səhifəni açılan pəncərədən yenidən ixrac edin."
+  },
+  "originalUnavailable": {
+    "message": "Orijinal mətn əlçatan deyil: Read Frog-un yalnız tərcümə rejimi onu səhifədə əvəz edib."
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog bu səhifənin bir hissəsini hələ də tərcümə edir."
+  },
+  "exportWhatIsTranslated": {
+    "message": "Tərcümə olunanı ixrac et"
+  },
+  "waitForTranslation": {
+    "message": "Tərcümənin bitməsini gözlə"
+  },
+  "cancelExport": {
+    "message": "Ləğv et"
+  },
+  "translateWholePage": {
+    "message": "Bütün səhifəni tərcümə et, sonra ixrac et"
+  },
+  "completionScrollConfirm": {
+    "message": "Read Frog-un səhifənin hamısını tərcümə etməsi üçün bütün səhifə sürüşdürülür; bu, ödənişli tərcümə kvotanızı istifadə edə bilər."
+  },
+  "startCompletionScroll": {
+    "message": "Sürüşdür və ixrac et"
+  },
+  "completionScrollRunning": {
+    "message": "Read Frog tərcümə edərkən səhifə sürüşdürülür…"
+  },
+  "completionScrollTimedOut": {
+    "message": "60 saniyədən sonra Read Frog hələ də $PENDING$ tərcümə vahidini tərcümə edir.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "Yenə də ixrac et"
+  },
+  "exportCancelled": {
+    "message": "İxrac ləğv edildi."
+  },
+  "nothingTranslated": {
+    "message": "İxrac ediləcək tərcümə yoxdur. Əvvəlcə səhifəni Read Frog ilə tərcümə edin."
+  },
+  "noUnitFound": {
+    "message": "Read Frog bu səhifədə işləyib, lakin heç bir tərcümə tapılmadı. Ola bilsin ki, Read Frog tərcümələri göstərmə üsulunu dəyişib."
+  },
+  "reportReadFrogChange": {
+    "message": "Bildir"
+  }
+}

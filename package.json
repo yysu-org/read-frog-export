@@ -1,0 +1,32 @@
+{
+  "name": "read-frog-export",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Export pages translated by Read Frog to Markdown",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt zip",
+    "build:e2e": "wxt build --mode e2e",
+    "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "pnpm build:e2e && playwright test",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^24.19.4",
+    "@types/turndown": "^5.0.6",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wxt": "0.21.5"
+  },
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "turndown": "7.2.0"
+  }
+}

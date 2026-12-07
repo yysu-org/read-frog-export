@@ -1,0 +1,177 @@
+{
+  "extName": {
+    "message": "Read Frog Dışa Aktarıcı"
+  },
+  "extDescription": {
+    "message": "Read Frog ile çevrilen sayfaları Markdown olarak dışa aktarın"
+  },
+  "downloadMarkdown": {
+    "message": "Markdown indir"
+  },
+  "saveToObsidian": {
+    "message": "Obsidian'a kaydet"
+  },
+  "exportDownloaded": {
+    "message": "Markdown indirildi. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Obsidian açıldı. Not artık panonuzda. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "Not artık panonuzda. Notu oluşturmak için Obsidian'da aç düğmesine tıklayın. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Obsidian'da aç"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Obsidian açılamadı. Not hâlâ panonuzda, elle yapıştırabilirsiniz."
+  },
+  "exportFailed": {
+    "message": "Dışa aktarma başarısız oldu. Sayfayı yeniden yükleyip tekrar deneyin."
+  },
+  "commandExportMarkdown": {
+    "message": "Markdown dışa aktar"
+  },
+  "settingsVaultName": {
+    "message": "Obsidian kasa adı"
+  },
+  "settingsVaultNameHint": {
+    "message": "Bunun yerine Markdown dosyası indirmek için boş bırakın."
+  },
+  "settingsFolderPath": {
+    "message": "Kasadaki klasör"
+  },
+  "settingsLayout": {
+    "message": "Düzen"
+  },
+  "layoutOriginalQuoted": {
+    "message": "Orijinal alıntılı"
+  },
+  "layoutOriginalOmitted": {
+    "message": "Orijinal çıkarılmış"
+  },
+  "layoutOriginalFolded": {
+    "message": "Orijinal katlanmış"
+  },
+  "settingsExportScope": {
+    "message": "Dışa aktarma kapsamı"
+  },
+  "exportScopeArticle": {
+    "message": "Yalnızca ana makale"
+  },
+  "exportScopeWholePage": {
+    "message": "Tüm sayfa"
+  },
+  "settingsSaved": {
+    "message": "Ayarlar kaydedildi."
+  },
+  "settingsSaveFailed": {
+    "message": "Ayarlar kaydedilemedi. Tekrar deneyin."
+  },
+  "exportPdf": {
+    "message": "PDF dışa aktar"
+  },
+  "printPageOpened": {
+    "message": "Yazdırma sayfası açıldı."
+  },
+  "unitsTranslated": {
+    "message": "Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "commandExportPdf": {
+    "message": "PDF dışa aktar"
+  },
+  "nothingToPrint": {
+    "message": "Yazdırılacak bir şey yok. Sayfayı açılır pencereden yeniden dışa aktarın."
+  },
+  "originalUnavailable": {
+    "message": "Orijinal metin kullanılamıyor: Read Frog'un yalnızca çeviri modu onu sayfada değiştirdi."
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog bu sayfanın bir kısmını hâlâ çeviriyor."
+  },
+  "exportWhatIsTranslated": {
+    "message": "Çevrilmiş kısmı dışa aktar"
+  },
+  "waitForTranslation": {
+    "message": "Çevirinin bitmesini bekle"
+  },
+  "cancelExport": {
+    "message": "İptal"
+  },
+  "translateWholePage": {
+    "message": "Tüm sayfayı çevir, sonra dışa aktar"
+  },
+  "completionScrollConfirm": {
+    "message": "Read Frog'un sayfanın tamamını çevirmesi için sayfa baştan sona kaydırılır; bu, ücretli çeviri kotanızı kullanabilir."
+  },
+  "startCompletionScroll": {
+    "message": "Kaydır ve dışa aktar"
+  },
+  "completionScrollRunning": {
+    "message": "Read Frog çevirirken sayfa kaydırılıyor…"
+  },
+  "completionScrollTimedOut": {
+    "message": "60 saniye sonra Read Frog hâlâ $PENDING$ çeviri birimini çeviriyor.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "Yine de dışa aktar"
+  },
+  "exportCancelled": {
+    "message": "Dışa aktarma iptal edildi."
+  },
+  "nothingTranslated": {
+    "message": "Dışa aktarılacak çeviri yok. Önce sayfayı Read Frog ile çevirin."
+  },
+  "noUnitFound": {
+    "message": "Read Frog bu sayfada çalışmış, ancak hiçbir çeviri bulunamadı. Read Frog çevirileri gösterme biçimini değiştirmiş olabilir."
+  },
+  "reportReadFrogChange": {
+    "message": "Bildir"
+  }
+}

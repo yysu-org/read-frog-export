@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Translates on Scroll</title>
+    <style>
+      p { margin-bottom: 2500px; }
+    </style>
+  </head>
+  <body>
+    <article data-read-frog-walked="w1">
+      <p data-read-frog-walked="w1" data-read-frog-paragraph="" data-read-frog-block-node="">The first paragraph.<span class="notranslate read-frog-translated-content-wrapper" data-read-frog-translation-mode="bilingual" data-read-frog-walked="w1" lang="zh-TW"><br><span class="notranslate read-frog-translated-block-content">第一段。</span></span></p>
+      <p data-read-frog-walked="w1" data-read-frog-paragraph="" data-read-frog-block-node="" data-translation="第二段。">The second paragraph.</p>
+      <p data-read-frog-walked="w1" data-read-frog-paragraph="" data-read-frog-block-node="" data-translation="第三段。">The third paragraph.</p>
+      <p data-read-frog-walked="w1" data-read-frog-paragraph="" data-read-frog-block-node="" data-translation="最後一段。">The last paragraph.<span class="notranslate read-frog-translated-content-wrapper" data-read-frog-translation-mode="bilingual" data-read-frog-walked="w1" lang="zh-TW"><span class="read-frog-spinner" style="display: inline-block !important;"></span></span></p>
+    </article>
+    <script>
+      // Stands in for Read Frog 1.66.0, which translates a unit once it comes
+      // within 600px of the viewport (an IntersectionObserver in
+      // PageTranslationManager), showing a spinner until the translation arrives.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting || !target.dataset.translation) continue
+            observer.unobserve(target)
+            let wrapper = target.querySelector(".read-frog-translated-content-wrapper")
+            if (!wrapper) {
+              wrapper = document.createElement("span")
+              wrapper.className = "notranslate read-frog-translated-content-wrapper"
+              wrapper.dataset.readFrogTranslationMode = "bilingual"
+              wrapper.lang = "zh-TW"
+              wrapper.innerHTML = '<span class="read-frog-spinner"></span>'
+              target.append(wrapper)
+            }
+            setTimeout(() => {
+              wrapper.innerHTML = `<br><span class="notranslate read-frog-translated-block-content">${target.dataset.translation}</span>`
+            }, 300)
+          }
+        },
+        { rootMargin: "600px", threshold: 0.1 },
+      )
+      for (const unit of document.querySelectorAll("[data-translation]")) observer.observe(unit)
+    </script>
+  </body>
+</html>
