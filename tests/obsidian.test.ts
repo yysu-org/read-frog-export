@@ -5,9 +5,10 @@ import { describe, expect, it, vi } from "vitest"
 import type { PendingActionStore } from "../src/commands/pending-action"
 import {
   buildObsidianUri,
+  copyNoteForObsidian,
   hasObsidianVault,
   ObsidianOpenError,
-  saveToObsidian,
+  openObsidianUri,
 } from "../src/destinations/obsidian"
 import { initPopup } from "../src/popup/controller"
 
@@ -65,14 +66,14 @@ describe("buildObsidianUri", () => {
   })
 })
 
-describe("saveToObsidian", () => {
+describe("copyNoteForObsidian and openObsidianUri", () => {
   it("writes the full Markdown to the clipboard before opening the Obsidian URI, even for very long articles", async () => {
     const events: string[] = []
     let clipboard = ""
     let openedUri = ""
     const longMarkdown = `# Long Article\n\n${"敏捷的棕色狐狸跳過了懶狗。\n\n".repeat(10_000)}`
 
-    await saveToObsidian(
+    const uri = await copyNoteForObsidian(
       { markdown: longMarkdown, fileName: "2026-12-07 Long Article" },
       { vaultName: "Reading", folderPath: "Articles" },
       {
@@ -80,12 +81,14 @@ describe("saveToObsidian", () => {
           events.push("clipboard")
           clipboard = text
         },
-        openUri: async (uri) => {
-          events.push("open")
-          openedUri = uri
-        },
       },
     )
+    await openObsidianUri(uri, {
+      openUri: async (uri) => {
+        events.push("open")
+        openedUri = uri
+      },
+    })
 
     expect(events).toEqual(["clipboard", "open"])
     expect(clipboard).toBe(longMarkdown)
@@ -99,43 +102,38 @@ describe("saveToObsidian", () => {
     let clipboard = ""
     const markdown = "# Note\n\nContent"
 
-    await expect(
-      saveToObsidian(
-        { markdown, fileName: "2026-12-07 Note" },
-        { vaultName: "Reading", folderPath: "" },
-        {
-          writeClipboard: async (text) => {
-            clipboard = text
-          },
-          openUri: async () => {
-            throw new Error("Protocol handler unavailable")
-          },
+    const uri = await copyNoteForObsidian(
+      { markdown, fileName: "2026-12-07 Note" },
+      { vaultName: "Reading", folderPath: "" },
+      {
+        writeClipboard: async (text) => {
+          clipboard = text
         },
-      ),
+      },
+    )
+    await expect(
+      openObsidianUri(uri, {
+        openUri: async () => {
+          throw new Error("Protocol handler unavailable")
+        },
+      }),
     ).rejects.toBeInstanceOf(ObsidianOpenError)
 
     expect(clipboard).toBe(markdown)
   })
 
-  it("does not open Obsidian when writing to the clipboard fails", async () => {
-    let opened = false
-
+  it("rejects without a URI to open when writing to the clipboard fails", async () => {
     await expect(
-      saveToObsidian(
+      copyNoteForObsidian(
         { markdown: "# Note", fileName: "2026-12-07 Note" },
         { vaultName: "Reading", folderPath: "" },
         {
           writeClipboard: async () => {
             throw new Error("Clipboard permission denied")
           },
-          openUri: async () => {
-            opened = true
-          },
         },
       ),
     ).rejects.toThrow("Clipboard permission denied")
-
-    expect(opened).toBe(false)
   })
 })
 
