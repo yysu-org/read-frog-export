@@ -9,12 +9,12 @@ export interface ExportResult {
   counts: { translated: number; total: number }
 }
 
-export function exportPage(page: Document, settings: ExportSettings, saved: Date): ExportResult {
+export function exportPage(page: Document, _settings: ExportSettings, saved: Date): ExportResult {
   const units = findTranslationUnits(page)
-  const document = buildDocument(units, { title: page.title, source: page.URL, saved })
+  const exportDocument = buildDocument(units, { title: page.title, source: page.URL, saved })
   return {
-    markdown: renderMarkdown(document, settings),
-    fileName: markdownFileName(document),
+    markdown: renderMarkdown(exportDocument),
+    fileName: markdownFileName(exportDocument),
     counts: {
       translated: units.filter((unit) => unit.translation !== null).length,
       total: units.length,

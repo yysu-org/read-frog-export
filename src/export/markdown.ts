@@ -1,7 +1,6 @@
 import type { Block, ExportDocument } from "./document"
-import type { ExportSettings } from "./settings"
 
-export function renderMarkdown(document: ExportDocument, _settings: ExportSettings): string {
+export function renderMarkdown(document: ExportDocument): string {
   return `${frontmatter(document)}\n${document.blocks.map(renderBlock).join("\n\n")}\n`
 }
 
@@ -35,7 +34,7 @@ function yamlString(value: string): string {
   return JSON.stringify(value)
 }
 
-export function localDate(date: Date): string {
+function localDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0")
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

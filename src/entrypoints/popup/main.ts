@@ -1,8 +1,8 @@
 import { browser } from "wxt/browser"
 import type { ExportResult } from "../../export/export-page"
 
-const message = (key: string, substitutions?: string[]) =>
-  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0], substitutions)
+const message = (key: string) =>
+  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0])
 
 const button = document.querySelector<HTMLButtonElement>("#export-markdown")!
 const status = document.querySelector<HTMLElement>("#status")!
@@ -17,7 +17,7 @@ button.addEventListener("click", async () => {
   try {
     const result = await exportActiveTab()
     await download(result)
-    status.textContent = message("exportDownloaded", [String(result.counts.translated)])
+    status.textContent = message("exportDownloaded")
   } catch (error) {
     console.error(error)
     status.textContent = message("exportFailed")

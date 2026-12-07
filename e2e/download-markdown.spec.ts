@@ -51,7 +51,7 @@ test("Download Markdown exports the active Bilingual Mode tab", async () => {
   const markdown = readFileSync(join(downloads, fileName!), "utf8")
   expect(markdown).toContain('title: "狐狸與狗"')
   expect(markdown).toContain("> The quick brown fox jumps over the lazy dog.\n\n敏捷的棕色狐狸跳過了懶狗。")
-  await expect(popup.getByRole("status")).toHaveText("Downloaded. 2 translated passages.")
+  await expect(popup.getByRole("status")).toHaveText("Markdown downloaded.")
 })
 
 // Any download behavior Playwright or DevTools sets replaces the file name the
