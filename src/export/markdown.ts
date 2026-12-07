@@ -1,19 +1,104 @@
-import type { Block, ExportDocument } from "./document"
+import TurndownService from "turndown"
+import type {
+  Block,
+  CodeBlock,
+  ExportDocument,
+  ImageBlock,
+  ListBlock,
+  TableBlock,
+} from "./document"
+import type { TranslationUnit } from "./extraction"
+
+const turndown = new TurndownService({ emDelimiter: "_", strongDelimiter: "**" })
 
 export function renderMarkdown(document: ExportDocument): string {
-  return `${frontmatter(document)}\n${document.blocks.map(renderBlock).join("\n\n")}\n`
+  return `${frontmatter(document)}\n${renderBlocks(document.blocks)}\n`
+}
+
+function renderBlocks(blocks: Block[]): string {
+  return blocks.map(renderBlock).join("\n\n")
 }
 
 function renderBlock(block: Block): string {
-  const { original, translation } = block.unit
-  if (translation === null) return original
-  return `${quote(original)}\n\n${translation}`
+  if (block.type === "heading") return `${"#".repeat(block.level)} ${translationOnly(block.unit)}`
+  if (block.type === "list") return renderList(block)
+  if (block.type === "quote") return quote(renderBlocks(block.blocks))
+  if (block.type === "code") return renderCode(block)
+  if (block.type === "image") return renderImage(block)
+  if (block.type === "table") return renderTable(block)
+  const original = originalMarkdown(block.unit)
+  if (block.unit.translation === null) return original
+  return `${quote(original)}\n\n${translationMarkdown(block.unit.translation)}`
+}
+
+// The fence is longer than any backtick run in the code, so the code is never altered.
+function renderCode(code: CodeBlock): string {
+  const longestRun = Math.max(0, ...(code.text.match(/`+/g) ?? []).map((run) => run.length))
+  const fence = "`".repeat(Math.max(3, longestRun + 1))
+  const body = code.text.endsWith("\n") ? code.text : `${code.text}\n`
+  return `${fence}${code.language ?? ""}\n${body}${fence}`
+}
+
+function renderImage(image: ImageBlock): string {
+  const alt = image.alt.replace(/\s+/g, " ").replace(/([\\[\]])/g, "\\$1")
+  const src = image.src.replace(/[\s()<>]/g, (character) =>
+    character === "(" ? "%28" : character === ")" ? "%29" : encodeURIComponent(character),
+  )
+  return `![${alt}](${src})`
+}
+
+function renderTable(table: TableBlock): string {
+  const columns = Math.max(...table.rows.map((row) => row.length))
+  const line = (cells: string[]) =>
+    `| ${Array.from({ length: columns }, (_, index) => cells[index] ?? "").join(" | ")} |`
+  const [header = [], ...body] = table.rows.map((row) => row.map(renderCell))
+  return [line(header), line(Array(columns).fill("---")), ...body.map(line)].join("\n")
+}
+
+function renderCell(unit: TranslationUnit): string {
+  const original = originalMarkdown(unit)
+  const cell =
+    unit.translation === null
+      ? original
+      : [translationMarkdown(unit.translation), original].filter(Boolean).join("<br>")
+  return cell.replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|")
+}
+
+function renderList(list: ListBlock): string {
+  return list.items
+    .map((item, index) => {
+      const marker = list.ordered ? `${index + 1}.` : "-"
+      const indent = " ".repeat(marker.length + 1)
+      const nested = item.lists.map((nestedList) => indented(renderList(nestedList), indent))
+      return [`${marker} ${translationOnly(item.unit)}`, ...nested].join("\n")
+    })
+    .join("\n")
+}
+
+function indented(text: string, indent: string): string {
+  return text
+    .split("\n")
+    .map((line) => (line === "" ? line : indent + line))
+    .join("\n")
+}
+
+function translationOnly(unit: TranslationUnit): string {
+  return unit.translation === null ? originalMarkdown(unit) : translationMarkdown(unit.translation)
+}
+
+function originalMarkdown(unit: TranslationUnit): string {
+  return turndown.turndown(unit.originalHtml)
+}
+
+// A Bilingual Mode Translation is plain text, so nothing in it may read as Markdown.
+function translationMarkdown(translation: string): string {
+  return turndown.escape(translation)
 }
 
 function quote(text: string): string {
   return text
     .split("\n")
-    .map((line) => `> ${line}`)
+    .map((line) => (line === "" ? ">" : `> ${line}`))
     .join("\n")
 }
 
@@ -21,6 +106,7 @@ function frontmatter(document: ExportDocument): string {
   return [
     "---",
     `title: ${yamlString(document.title)}`,
+    ...(document.originalTitle === null ? [] : [`original_title: ${yamlString(document.originalTitle)}`]),
     `source: ${yamlString(document.source)}`,
     `saved: ${localDate(document.saved)}`,
     "tags: [readfrog, translation]",
