@@ -113,11 +113,17 @@ function blocksOf(element: Element, inScope: (element: Element) => boolean): Blo
       ? [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
       : []
   }
-  if (element.tagName === "UL" || element.tagName === "OL") return inScope(element) ? [listOf(element)] : []
+  // Readability unwraps some containers (a single-cell table, for one), so an
+  // out-of-scope container can still hold in-scope content.
+  if (element.tagName === "UL" || element.tagName === "OL") {
+    return inScope(element) ? [listOf(element)] : blocksIn(element, inScope)
+  }
   if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: quoteBlocks(element, inScope) }]
   if (element.tagName === "PRE") return inScope(element) ? [codeOf(element)] : []
   if (element.tagName === "TABLE") {
-    return inScope(element) ? [{ type: "table", rows: tableRows(element as HTMLTableElement) }] : []
+    return inScope(element)
+      ? [{ type: "table", rows: tableRows(element as HTMLTableElement) }]
+      : blocksIn(element, inScope)
   }
   if (element.tagName === "IMG") {
     if (!inScope(element)) return []
