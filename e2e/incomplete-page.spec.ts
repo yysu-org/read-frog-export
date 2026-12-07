@@ -68,6 +68,20 @@ test("cancelling the Incomplete Page prompt produces no file", async () => {
   expect(readdirSync(downloads)).toEqual([])
 })
 
+test("a page whose units are all Pending shows the prompt, and exporting what is translated finds nothing", async () => {
+  const popup = await openPopupOver("all-pending")
+
+  await popup.getByRole("button", { name: "Download Markdown" }).click()
+  await expect(popup.getByText("Read Frog is still translating part of this page.")).toBeVisible()
+  await popup.getByRole("button", { name: "Export what is translated" }).click()
+
+  await expect(popup.getByRole("status")).toHaveText(
+    "Nothing translated to export. Translate the page with Read Frog first.",
+  )
+  await popup.waitForTimeout(1000)
+  expect(readdirSync(downloads)).toEqual([])
+})
+
 test("a page with nothing Pending exports without the prompt", async () => {
   const popup = await openPopupOver("bilingual")
 

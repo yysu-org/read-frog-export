@@ -3,6 +3,7 @@ import {
   PARAGRAPH,
   READ_FROG_UI,
   SPINNER,
+  TRACES,
   TRANSLATION_CONTENT,
   TRANSLATION_ONLY_MARKER,
   TRANSLATION_ONLY_WRAPPER,
@@ -42,6 +43,13 @@ export function findTranslationUnits(
     else if (isUntranslatedParagraph(element)) units.push(unitOfUntranslatedParagraph(element))
   }
   return units
+}
+
+export function hasReadFrogTraces(root: ParentNode): boolean {
+  for (const element of elementsInPageOrder(root)) {
+    if (element.matches(TRACES)) return true
+  }
+  return false
 }
 
 // Open shadow roots are walked; iframes are not, since only their element is

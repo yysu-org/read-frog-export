@@ -63,4 +63,11 @@ describe("Incomplete Page", () => {
 
     expect(result.incomplete).toBe(true)
   })
+
+  it("is a page whose units are all Pending, which also has nothing translated yet", () => {
+    const result = exportPage(loadFixture("all-pending.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(result.incomplete).toBe(true)
+    expect(result.nothingToExport).toBe("no-translation")
+  })
 })

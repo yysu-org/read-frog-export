@@ -9,7 +9,7 @@ import {
   type PendingAction,
   type PendingActionStore,
 } from "../src/commands/pending-action"
-import { initPopup, type ExportSummary } from "../src/popup/controller"
+import { initPopup, NothingToExportError, type ExportSummary } from "../src/popup/controller"
 
 const popupHtml = readFileSync(
   join(import.meta.dirname, "..", "src", "entrypoints", "popup", "index.html"),
@@ -149,6 +149,21 @@ describe("Incomplete Page prompt", () => {
     await vi.waitFor(() => expect(ui.status()).toBe("Print page opened."))
     expect(deps.exportPdf).toHaveBeenCalledTimes(1)
     expect(deps.exportMarkdown).not.toHaveBeenCalled()
+  })
+
+  it("reports nothing translated when exporting what is translated finds no Translation", async () => {
+    const { deps, ui, init } = popupOver({ incomplete: true })
+    deps.exportMarkdown.mockRejectedValue(new NothingToExportError("no-translation"))
+    await init()
+    ui.button("Download Markdown").click()
+    await vi.waitFor(() => expect(ui.prompt().hidden).toBe(false))
+
+    ui.button("Export what is translated").click()
+
+    await vi.waitFor(() =>
+      expect(ui.status()).toBe("Nothing translated to export. Translate the page with Read Frog first."),
+    )
+    expect(ui.prompt().hidden).toBe(true)
   })
 
   it("exports straight away without a prompt when nothing is Pending", async () => {
