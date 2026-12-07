@@ -477,6 +477,51 @@ describe("structured page edge cases", () => {
     )
   })
 
+  function tableOf(html: string) {
+    const page = new JSDOM(`<!doctype html><title>Fox</title><body>${html}</body>`, {
+      url: "https://example.com/notes/fox",
+    }).window.document
+    const table = exportPage(page, { layout: "original-quoted" }, SAVED).document.blocks.find(
+      (block) => block.type === "table",
+    )
+    if (table?.type !== "table") throw new Error("no table")
+    return table.rows.map((row) => row.map((unit) => unit.original))
+  }
+
+  it("leaves out a table row without cells instead of leaving a hole", () => {
+    expect(tableOf(`<table><tr><th>A</th></tr><tr></tr><tr><td>b</td></tr></table>`)).toEqual([["A"], ["b"]])
+  })
+
+  it("ends a rowspan of 0 at the end of its row group", () => {
+    const markdown = exportBody(`
+      <table>
+        <thead><tr><th rowspan="0">A</th><th>B</th></tr></thead>
+        <tbody><tr><td>c</td><td>d</td></tr></tbody>
+      </table>`)
+
+    expect(markdown).toBe(["| A | B |", "| --- | --- |", "| c | d |", ""].join("\n"))
+  })
+
+  it("bounds a table's size by its real rows and a column limit, whatever its spans claim", () => {
+    const rows = tableOf(`
+      <table>
+        <tr><td rowspan="65534">a</td><td colspan="1000">b</td><td colspan="1000">c</td></tr>
+      </table>`)
+
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.length).toBeLessThanOrEqual(1000)
+    expect(rows[0]![0]).toBe("a")
+  })
+
+  it("keeps a quote's translation when an inline image sits between the text and its translation", () => {
+    const markdown = exportBody(
+      `<blockquote>A fox <img src="https://example.com/fox.png" alt="fox"> knows.${inline("狐狸知道。")}</blockquote>`,
+    )
+
+    expect(markdown).toContain("狐狸知道。")
+    expect(markdown.match(/fox\.png/g)).toHaveLength(1)
+  })
+
   it("keeps the untranslated text of a partially translated list item, heading or table cell", () => {
     const markdown = exportBody(`
       <h1>Fox</h1>

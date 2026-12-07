@@ -180,17 +180,24 @@ function paragraphOf(unit: TranslationUnit, element: Element): ParagraphBlock {
   return { type: "paragraph", unit: { ...unit, originalHtml: template.innerHTML } }
 }
 
+// Spans come from the page, so the grid is bounded: a span never reaches past
+// its row group (as in HTML's table model) or past this many columns.
+const MAX_TABLE_COLUMNS = 1000
+
 // Markdown cannot merge cells, so a cell spanning several positions keeps the
 // first one and leaves the others empty, keeping every column aligned.
 function tableRows(table: HTMLTableElement): TranslationUnit[][] {
   const grid: TranslationUnit[][] = []
   ;[...table.rows].forEach((row, rowIndex) => {
+    const group = row.parentElement as HTMLTableSectionElement | HTMLTableElement
+    const rowsLeftInGroup = [...group.children].filter((child) => child.tagName === "TR").length - row.sectionRowIndex
     let column = 0
     for (const cell of row.cells) {
       while (grid[rowIndex]?.[column]) column++
+      if (column >= MAX_TABLE_COLUMNS) break
       const unit = unitOfElement(cell)
-      const rowSpan = cell.rowSpan === 0 ? table.rows.length - rowIndex : Math.max(1, cell.rowSpan)
-      const colSpan = Math.max(1, cell.colSpan)
+      const rowSpan = cell.rowSpan === 0 ? rowsLeftInGroup : Math.min(Math.max(1, cell.rowSpan), rowsLeftInGroup)
+      const colSpan = Math.min(Math.max(1, cell.colSpan), MAX_TABLE_COLUMNS - column)
       for (let rowOffset = 0; rowOffset < rowSpan; rowOffset++) {
         for (let columnOffset = 0; columnOffset < colSpan; columnOffset++) {
           const spanned = rowOffset > 0 || columnOffset > 0
