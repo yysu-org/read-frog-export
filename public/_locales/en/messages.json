@@ -16,5 +16,17 @@
   },
   "commandExportMarkdown": {
     "message": "Export Markdown"
+  },
+  "exportPdf": {
+    "message": "Export PDF"
+  },
+  "printPageOpened": {
+    "message": "Print page opened."
+  },
+  "commandExportPdf": {
+    "message": "Export PDF"
+  },
+  "nothingToPrint": {
+    "message": "Nothing to print. Export the page again from the popup."
   }
 }

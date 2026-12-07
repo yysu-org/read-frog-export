@@ -1,4 +1,4 @@
-import { buildDocument } from "./document"
+import { buildDocument, type ExportDocument } from "./document"
 import { findTranslationUnits } from "./extraction"
 import { markdownFileName, renderMarkdown } from "./markdown"
 import type { ExportSettings } from "./settings"
@@ -7,6 +7,7 @@ export interface ExportResult {
   markdown: string
   fileName: string
   counts: { translated: number; total: number }
+  document: ExportDocument
 }
 
 export function exportPage(page: Document, _settings: ExportSettings, saved: Date): ExportResult {
@@ -19,5 +20,6 @@ export function exportPage(page: Document, _settings: ExportSettings, saved: Dat
       translated: units.filter((unit) => unit.translation !== null).length,
       total: units.length,
     },
+    document: exportDocument,
   }
 }
