@@ -1,5 +1,6 @@
 import { TRANSLATION_ONLY_MARKER, TRANSLATION_WRAPPER } from "../read-frog/selectors"
 import {
+  isBlock,
   isReadFrogUi,
   isTranslationOnlyElement,
   isUntranslatedParagraph,
@@ -110,7 +111,7 @@ function blocksOf(element: Element): Block[] {
     return [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
   }
   if (element.tagName === "UL" || element.tagName === "OL") return [listOf(element)]
-  if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: blocksIn(element) }]
+  if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: quoteBlocks(element) }]
   if (element.tagName === "PRE") return [codeOf(element)]
   if (element.tagName === "TABLE") return [{ type: "table", rows: tableRows(element as HTMLTableElement) }]
   if (element.tagName === "IMG") {
@@ -124,6 +125,31 @@ function blocksOf(element: Element): Block[] {
     return [paragraphOf(unitOfUntranslatedParagraph(element), element), ...blocksIn(element)]
   }
   return [...(element.shadowRoot ? blocksIn(element.shadowRoot) : []), ...blocksIn(element)]
+}
+
+// Text sitting directly in the quote, between its blocks, is a paragraph too.
+function quoteBlocks(quote: Element): Block[] {
+  if (isTranslationOnlyElement(quote)) {
+    return [{ type: "paragraph", unit: unitOfTranslationOnlyElement(quote) }, ...blocksIn(quote)]
+  }
+  const blocks: Block[] = []
+  let run: Node[] = []
+  const flush = () => {
+    if (run.length > 0) blocks.push({ type: "paragraph", unit: unitOfNodes(quote, run) })
+    run = []
+  }
+  for (const node of quote.childNodes) {
+    const isText = node.nodeType === Node.TEXT_NODE
+    const isInline = node.nodeType === Node.ELEMENT_NODE && !isBlock(node) && (node as Element).tagName !== "IMG"
+    if (isText || isInline) {
+      run.push(node)
+      continue
+    }
+    flush()
+    if (node.nodeType === Node.ELEMENT_NODE) blocks.push(...blocksOf(node as Element))
+  }
+  flush()
+  return blocks
 }
 
 // The images of a paragraph are image blocks of their own, so its Original

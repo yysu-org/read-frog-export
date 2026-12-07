@@ -541,4 +541,12 @@ describe("structured page edge cases", () => {
     expect(markdown.split("![Den](https://example.com/den.jpg)")).toHaveLength(2)
     expect(markdown).toContain("The den.")
   })
+
+  it("keeps a block quote whose text sits directly inside it", () => {
+    const markdown = exportBody(`
+      <blockquote>A fox <em>knows</em> many things.</blockquote>
+      <blockquote data-read-frog-translation-only="">刺蝟只知道一件大事。</blockquote>`)
+
+    expect(markdown).toBe(["> A fox _knows_ many things.", "", "> 刺蝟只知道一件大事。", ""].join("\n"))
+  })
 })

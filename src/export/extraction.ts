@@ -169,7 +169,7 @@ export function isReadFrogUi(element: Element): boolean {
   return element.matches(READ_FROG_UI)
 }
 
-function isBlock(node: Node): boolean {
+export function isBlock(node: Node): boolean {
   return node.nodeType === Node.ELEMENT_NODE && BLOCK_TAGS.has((node as Element).tagName)
 }
 
