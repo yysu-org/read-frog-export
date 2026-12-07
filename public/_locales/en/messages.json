@@ -52,6 +52,7 @@
   },
   "settingsSaveFailed": {
     "message": "The settings could not be saved. Try again."
+  },
   "exportPdf": {
     "message": "Export PDF"
   },
