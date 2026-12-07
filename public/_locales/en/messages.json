@@ -8,8 +8,17 @@
   "downloadMarkdown": {
     "message": "Download Markdown"
   },
+  "saveToObsidian": {
+    "message": "Save to Obsidian"
+  },
   "exportDownloaded": {
     "message": "Markdown downloaded."
+  },
+  "exportSavedToObsidian": {
+    "message": "Opened Obsidian. Your clipboard now holds the note."
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Could not open Obsidian. Your clipboard still holds the note so you can paste it manually."
   },
   "exportFailed": {
     "message": "The export failed. Reload the page and try again."

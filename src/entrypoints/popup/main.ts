@@ -1,6 +1,8 @@
 import { browser } from "wxt/browser"
 import { createSessionPendingActionStore } from "../../commands/pending-action"
+import { hasObsidianVault, saveToObsidian } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
+import { loadSettings } from "../../export/settings"
 import { initPopup } from "../../popup/controller"
 
 const message = (key: string) =>
@@ -8,9 +10,18 @@ const message = (key: string) =>
 
 void initPopup(document, {
   message,
+  loadDestination: async () =>
+    hasObsidianVault(await loadSettings(browser.storage.sync)) ? "obsidian" : "download",
   exportMarkdown: async () => {
-    const result = await exportActiveTab()
-    await download(result)
+    const [settings, result] = await Promise.all([
+      loadSettings(browser.storage.sync),
+      exportActiveTab(),
+    ])
+    if (hasObsidianVault(settings)) {
+      await saveToObsidian(result, settings, { writeClipboard, openUri })
+    } else {
+      await download(result)
+    }
   },
   pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
@@ -31,4 +42,31 @@ async function download(result: ExportResult): Promise<void> {
     url: URL.createObjectURL(blob),
     filename: `${result.fileName}.md`,
   })
+}
+
+async function writeClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    const textarea = document.createElement("textarea")
+    textarea.value = text
+    textarea.setAttribute("readonly", "")
+    textarea.style.position = "fixed"
+    textarea.style.opacity = "0"
+    document.body.appendChild(textarea)
+    textarea.select()
+    const copied = document.execCommand("copy")
+    textarea.remove()
+    if (!copied) {
+      throw new Error("Could not write Markdown to the clipboard")
+    }
+  }
+}
+
+function openUri(uri: string): void {
+  const link = document.createElement("a")
+  link.href = uri
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
 }
