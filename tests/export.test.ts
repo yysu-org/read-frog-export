@@ -101,7 +101,7 @@ describe("Bilingual Mode inline runs", () => {
 
     expect(body(result.markdown)).toBe(
       [
-        "> Intro text with emphasis.",
+        "> Intro text _with emphasis_.",
         "",
         "帶有強調的開頭文字。",
         "",
@@ -109,7 +109,7 @@ describe("Bilingual Mode inline runs", () => {
         "",
         "中間的一段。",
         "",
-        "> Tail text after it.",
+        "> Tail **text** after it.",
         "",
         "之後的結尾文字。",
         "",
@@ -129,6 +129,10 @@ describe("file name", () => {
     expect(fileNameFor('C++: 一份 "指南" / 第 #1 部分 [草稿]? a\\b <c> d|e ^f')).toBe(
       "2026-12-07 C++ 一份 指南 第 1 部分 草稿 ab c de f",
     )
+  })
+
+  it("removes control and format characters, which Chrome rejects in a download name", () => {
+    expect(fileNameFor("می\u200Cخواهم\u200Eبروم")).toBe("2026-12-07 میخواهمبروم")
   })
 
   it("is capped at 120 characters", () => {
@@ -194,7 +198,7 @@ describe("unit states", () => {
         "",
         "A paragraph whose translation failed.",
         "",
-        "A paragraph Read Frog left alone.",
+        "A paragraph Read Frog left _alone_.",
         "",
         "A Translation-only paragraph still being translated.",
         "",
@@ -268,5 +272,106 @@ describe("Original availability", () => {
   it("is reported available on a Bilingual Mode page", () => {
     expect(originalUnavailable("bilingual.html")).toBe(false)
     expect(originalUnavailable("unit-states.html")).toBe(false)
+  })
+})
+
+describe("structured page", () => {
+  function exportStructured() {
+    return exportPage(
+      loadFixture("structured.html", "https://example.com/how-foxes-hunt"),
+      { layout: "original-quoted" },
+      SAVED,
+    )
+  }
+
+  it("uses the top heading as the title and records its Original as original_title", () => {
+    const { markdown, fileName } = exportStructured()
+
+    expect(markdown.startsWith(
+      [
+        "---",
+        'title: "狐狸如何狩獵"',
+        'original_title: "How Foxes Hunt"',
+        'source: "https://example.com/how-foxes-hunt"',
+        "saved: 2026-12-07",
+        "tags: [readfrog, translation]",
+        "---",
+        "",
+      ].join("\n"),
+    )).toBe(true)
+    expect(fileName).toBe("2026-12-07 狐狸如何狩獵")
+    expect(markdown).not.toContain("How Foxes Hunt\n")
+    expect(markdown).not.toContain("狐狸如何狩獵\n\n")
+  })
+
+  it("moves the remaining headings up one level and renders only their Translation", () => {
+    const headings = exportStructured().markdown.split("\n").filter((line) => line.startsWith("#"))
+
+    expect(headings).toEqual(["# 聽覺", "## 步驟", "# 比較"])
+  })
+
+  it("keeps links and inline emphasis in the Original and keeps the Translation plain text", () => {
+    expect(exportStructured().markdown).toContain(
+      [
+        "> Foxes hunt with [their ears](https://example.com/ears) and _great_ **patience**.",
+        "",
+        "狐狸用\\*耳朵\\*和極大的耐心狩獵。",
+      ].join("\n"),
+    )
+  })
+
+  it("keeps ordered, unordered and nested lists with each item's Translation only", () => {
+    expect(exportStructured().markdown).toContain(
+      ["## 步驟", "", "1. 聆聽動靜。", "2. 高高躍起。", "   - 鼻子先著地。", "   - 按住獵物。", ""].join("\n"),
+    )
+  })
+
+  it("keeps a block quote as a quote", () => {
+    expect(exportStructured().markdown).toContain(
+      ["\n> > The fox knows many things.", ">", "> 狐狸知道很多事。\n"].join("\n"),
+    )
+  })
+
+  it("keeps a code block exactly as it appears on the page", () => {
+    const page = loadFixture("structured.html")
+    const code = page.querySelector("pre")!.textContent!
+
+    const { markdown } = exportPage(page, { layout: "original-quoted" }, SAVED)
+
+    expect(code).toBe(
+      'const fox = { ears: 2 }\n\nif (fox.ears > 1) {\n  listen("<snow>") // ```\n}\n',
+    )
+    expect(markdown).toContain(`\n\n\`\`\`\`js\n${code}\`\`\`\`\n\n`)
+  })
+
+  it("includes an image by its original address", () => {
+    expect(exportStructured().markdown).toContain(
+      "\n\n![A fox in snow](https://example.com/images/fox.jpg)\n\n> A red fox listening.\n",
+    )
+  })
+
+  it("renders each table cell as its Translation, a line break, then its Original", () => {
+    expect(exportStructured().markdown).toContain(
+      [
+        "| 動物<br>Animal | 聽覺<br>Hearing |",
+        "| --- | --- |",
+        "| 赤狐<br>[Red fox](https://en.wikipedia.org/wiki/Red_fox) | 非常敏銳<br>Very sharp |",
+        "| 狗<br>Dog | 12 |",
+        "",
+      ].join("\n"),
+    )
+  })
+
+  it("removes duplicate blocks", () => {
+    const { markdown } = exportStructured()
+
+    expect(markdown.split("> A fox can hear a mouse under snow.")).toHaveLength(2)
+  })
+
+  it("removes empty blocks", () => {
+    const lines = body(exportStructured().markdown).split("\n")
+
+    expect(lines.filter((line) => /^(#+|-|>)\s*$/.test(line.trim()) && line !== ">")).toEqual([])
+    expect(body(exportStructured().markdown)).not.toMatch(/\n\n\n/)
   })
 })

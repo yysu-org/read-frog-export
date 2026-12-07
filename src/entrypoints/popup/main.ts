@@ -1,29 +1,19 @@
 import { browser } from "wxt/browser"
+import { createSessionPendingActionStore } from "../../commands/pending-action"
 import type { ExportResult } from "../../export/export-page"
+import { initPopup } from "../../popup/controller"
 
-const message = (key: string) =>
-  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0])
+const message = (key: string, substitutions?: string[]) =>
+  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0], substitutions)
 
-const button = document.querySelector<HTMLButtonElement>("#export-markdown")!
-const status = document.querySelector<HTMLElement>("#status")!
-
-for (const element of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
-  element.textContent = message(element.dataset.i18n!)
-}
-
-button.addEventListener("click", async () => {
-  button.disabled = true
-  status.textContent = ""
-  try {
+void initPopup(document, {
+  message,
+  exportMarkdown: async () => {
     const result = await exportActiveTab()
     await download(result)
-    status.textContent = message("exportDownloaded")
-  } catch (error) {
-    console.error(error)
-    status.textContent = message("exportFailed")
-  } finally {
-    button.disabled = false
-  }
+    return result
+  },
+  pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
 
 async function exportActiveTab(): Promise<ExportResult> {

@@ -13,7 +13,7 @@ export interface ExportResult {
 
 export function exportPage(page: Document, _settings: ExportSettings, saved: Date): ExportResult {
   const units = findTranslationUnits(page)
-  const exportDocument = buildDocument(units, { title: page.title, source: page.URL, saved })
+  const exportDocument = buildDocument(page.body, { title: page.title, source: page.URL, saved })
   return {
     markdown: renderMarkdown(exportDocument),
     fileName: markdownFileName(exportDocument),

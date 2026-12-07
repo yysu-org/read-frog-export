@@ -13,7 +13,10 @@ export type UnitState = "translated" | "pending" | "failed" | "untranslated"
 
 export interface TranslationUnit {
   state: UnitState
+  // Null when Read Frog's Translation-only Mode replaced the Original on the page.
   original: string | null
+  // The Original with its links and inline formatting, as page markup.
+  originalHtml: string | null
   translation: string | null
 }
 
@@ -24,15 +27,15 @@ const BLOCK_TAGS = new Set([
   "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "UL",
 ])
 
-const UNIT_ROOT = `${TRANSLATION_WRAPPER}, ${TRANSLATION_ONLY_MARKER}, ${PARAGRAPH}`
+// Elements that hold a unit of their own.
+export const UNIT_ROOT = `${TRANSLATION_WRAPPER}, ${TRANSLATION_ONLY_MARKER}, ${PARAGRAPH}`
 
 export function findTranslationUnits(root: ParentNode): TranslationUnit[] {
   const units: TranslationUnit[] = []
   for (const element of elementsInPageOrder(root)) {
-    if (!element.matches(UNIT_ROOT)) continue
-    if (element.matches(TRANSLATION_WRAPPER)) units.push(wrapperUnit(element))
-    else if (element.matches(TRANSLATION_ONLY_MARKER)) units.push(markedUnit(element))
-    else if (isUntranslatedParagraph(element)) units.push(untranslatedUnit(element))
+    if (isWrapper(element)) units.push(unitOfWrapper(element))
+    else if (isTranslationOnlyElement(element)) units.push(unitOfTranslationOnlyElement(element))
+    else if (isUntranslatedParagraph(element)) units.push(unitOfUntranslatedParagraph(element))
   }
   return units
 }
@@ -41,46 +44,70 @@ export function findTranslationUnits(root: ParentNode): TranslationUnit[] {
 // part of this document. Read Frog's own interface is skipped whole.
 function* elementsInPageOrder(root: ParentNode): Generator<HTMLElement> {
   for (const element of root.children) {
-    if (element.matches(READ_FROG_UI)) continue
+    if (isReadFrogUi(element)) continue
     yield element as HTMLElement
     if (element.shadowRoot) yield* elementsInPageOrder(element.shadowRoot)
     yield* elementsInPageOrder(element)
   }
 }
 
-function wrapperUnit(wrapper: HTMLElement): TranslationUnit {
+export function unitOfWrapper(wrapper: HTMLElement): TranslationUnit {
   const content = wrapper.querySelector(TRANSLATION_CONTENT)
-  if (content) {
-    return { state: "translated", original: wrapperOriginal(wrapper), translation: text(content) }
+  const state: UnitState = content
+    ? "translated"
+    : wrapper.querySelector(SPINNER)
+      ? "pending"
+      : wrapper.querySelector(ERROR_CONTAINER)
+        ? "failed"
+        : wrapper.matches(TRANSLATION_ONLY_WRAPPER)
+          ? "translated"
+          : "untranslated"
+  // Translation-only fallback form: the wrapper holds the translated markup and
+  // the originals are gone.
+  if (state === "translated" && !content) {
+    return { state, original: null, originalHtml: null, translation: text(withoutWrappers(wrapper, false)) }
   }
-  const state: UnitState = wrapper.querySelector(SPINNER)
-    ? "pending"
-    : wrapper.querySelector(ERROR_CONTAINER)
-      ? "failed"
-      : wrapper.matches(TRANSLATION_ONLY_WRAPPER)
-        ? "translated"
-        : "untranslated"
-  if (state === "translated") return { state, original: null, translation: text(wrapper) }
-  return { state, original: wrapperOriginal(wrapper), translation: null }
+  const nodes = originalNodes(wrapper).map((node) => withoutWrappers(node))
+  return {
+    state,
+    original: normalizeText(nodes.map((node) => node.textContent ?? "").join("")),
+    originalHtml: nodes.map(markup).join(""),
+    translation: content ? text(content) : null,
+  }
 }
 
-function markedUnit(element: HTMLElement): TranslationUnit {
-  return { state: "translated", original: null, translation: ownText(element) }
+// Translation-only in-place form: Read Frog swapped the translation into the
+// element's own text nodes.
+export function isTranslationOnlyElement(element: Element): boolean {
+  return element.matches(TRANSLATION_ONLY_MARKER)
 }
 
-function untranslatedUnit(paragraph: HTMLElement): TranslationUnit {
-  return { state: "untranslated", original: ownText(paragraph), translation: null }
+export function unitOfTranslationOnlyElement(element: Element, excluded?: string): TranslationUnit {
+  return { state: "translated", original: null, originalHtml: null, translation: text(ownContent(element, excluded)) }
 }
 
-function isUntranslatedParagraph(paragraph: HTMLElement): boolean {
-  if (paragraph.closest(TRANSLATION_WRAPPER)) return false
-  return ![...paragraph.querySelectorAll(TRANSLATION_WRAPPER)].some(
-    (wrapper) => wrapper.parentElement?.closest(PARAGRAPH) === paragraph,
+// A paragraph Read Frog chose to translate that has neither a wrapper nor the
+// Translation-only marker.
+export function isUntranslatedParagraph(element: Element): boolean {
+  if (!element.matches(PARAGRAPH) || element.matches(TRANSLATION_ONLY_MARKER)) return false
+  if (element.closest(TRANSLATION_WRAPPER)) return false
+  return ![...element.querySelectorAll(TRANSLATION_WRAPPER)].some(
+    (wrapper) => wrapper.parentElement?.closest(PARAGRAPH) === element,
   )
 }
 
-function wrapperOriginal(wrapper: HTMLElement): string {
-  return normalizeText(originalNodes(wrapper).map(textWithoutWrappers).join(""))
+export function unitOfUntranslatedParagraph(element: Element, excluded?: string): TranslationUnit {
+  const content = ownContent(element, excluded)
+  return { state: "untranslated", original: text(content), originalHtml: content.innerHTML, translation: null }
+}
+
+// A copy of the element without nested units, Read Frog's interface, and
+// descendants matching `excluded`.
+function ownContent(element: Element, excluded?: string): Element {
+  const copy = element.cloneNode(true) as Element
+  const removed = [UNIT_ROOT, READ_FROG_UI, excluded].filter(Boolean).join(", ")
+  copy.querySelectorAll(removed).forEach((nested) => nested.remove())
+  return copy
 }
 
 // Read Frog appends the wrapper inside the element it translated, unless the
@@ -100,25 +127,31 @@ function originalNodes(wrapper: HTMLElement): Node[] {
   return run
 }
 
-// The element's text without the text of nested elements that are units of their own.
-function ownText(element: HTMLElement): string {
-  const copy = element.cloneNode(true) as HTMLElement
-  copy.querySelectorAll(`${UNIT_ROOT}, ${READ_FROG_UI}`).forEach((nested) => nested.remove())
-  return text(copy)
-}
-
-function textWithoutWrappers(node: Node): string {
+// Works on a copy: the page itself is never written to (ADR 0001). Read Frog's
+// interface is always removed; nested wrappers too unless `wrappers` is false.
+export function withoutWrappers(node: Node, wrappers = true): Node {
   const copy = node.cloneNode(true)
   if (copy.nodeType === Node.ELEMENT_NODE) {
-    ;(copy as Element)
-      .querySelectorAll(`${TRANSLATION_WRAPPER}, ${READ_FROG_UI}`)
-      .forEach((element) => element.remove())
+    const removed = wrappers ? `${TRANSLATION_WRAPPER}, ${READ_FROG_UI}` : READ_FROG_UI
+    ;(copy as Element).querySelectorAll(removed).forEach((element) => element.remove())
   }
-  return copy.textContent ?? ""
+  return copy
 }
 
-function isWrapper(node: Node): boolean {
+function markup(node: Node): string {
+  if (node.nodeType === Node.ELEMENT_NODE) return (node as Element).outerHTML
+  if (node.nodeType !== Node.TEXT_NODE) return ""
+  const container = node.ownerDocument!.createElement("div")
+  container.append(node)
+  return container.innerHTML
+}
+
+export function isWrapper(node: Node): node is HTMLElement {
   return node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(TRANSLATION_WRAPPER)
+}
+
+export function isReadFrogUi(element: Element): boolean {
+  return element.matches(READ_FROG_UI)
 }
 
 function isBlock(node: Node): boolean {
@@ -129,6 +162,6 @@ function text(node: Node): string {
   return normalizeText(node.textContent ?? "")
 }
 
-function normalizeText(text: string): string {
+export function normalizeText(text: string): string {
   return text.replace(/\s+/g, " ").trim()
 }
