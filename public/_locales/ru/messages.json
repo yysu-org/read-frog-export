@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "Экспорт из Read Frog"
+  },
+  "extDescription": {
+    "message": "Экспорт страниц, переведённых Read Frog, в Markdown"
+  },
+  "downloadMarkdown": {
+    "message": "Скачать Markdown"
+  },
+  "saveToObsidian": {
+    "message": "Сохранить в Obsidian"
+  },
+  "exportDownloaded": {
+    "message": "Markdown скачан. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Obsidian открыт. Заметка находится в буфере обмена. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "Заметка находится в буфере обмена. Нажмите «Открыть в Obsidian», чтобы создать её. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Открыть в Obsidian"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "Не удалось открыть Obsidian. Заметка всё ещё в буфере обмена, её можно вставить вручную."
+  },
+  "exportFailed": {
+    "message": "Не удалось выполнить экспорт. Перезагрузите страницу и попробуйте снова."
+  },
+  "commandExportMarkdown": {
+    "message": "Экспорт в Markdown"
+  },
+  "settingsVaultName": {
+    "message": "Название хранилища Obsidian"
+  },
+  "settingsVaultNameHint": {
+    "message": "Оставьте пустым, чтобы вместо этого скачивать файлы Markdown."
+  },
+  "settingsFolderPath": {
+    "message": "Папка в хранилище"
+  },
+  "settingsLayout": {
+    "message": "Макет"
+  },
+  "layoutOriginalQuoted": {
+    "message": "Оригинал цитатой"
+  },
+  "layoutOriginalOmitted": {
+    "message": "Без оригинала"
+  },
+  "layoutOriginalFolded": {
+    "message": "Оригинал свёрнут"
+  },
+  "settingsExportScope": {
+    "message": "Область экспорта"
+  },
+  "exportScopeArticle": {
+    "message": "Только основная статья"
+  },
+  "exportScopeWholePage": {
+    "message": "Вся страница"
+  },
+  "settingsSaved": {
+    "message": "Настройки сохранены."
+  },
+  "settingsSaveFailed": {
+    "message": "Не удалось сохранить настройки. Попробуйте снова."
+  },
+  "exportPdf": {
+    "message": "Экспорт в PDF"
+  },
+  "printPageOpened": {
+    "message": "Страница печати открыта."
+  },
+  "commandExportPdf": {
+    "message": "Экспорт в PDF"
+  },
+  "nothingToPrint": {
+    "message": "Нечего печатать. Снова экспортируйте страницу из всплывающего окна."
+  },
+  "originalUnavailable": {
+    "message": "Оригинал недоступен: режим «только перевод» в Read Frog заменил его на странице."
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog ещё переводит часть этой страницы."
+  },
+  "exportWhatIsTranslated": {
+    "message": "Экспортировать переведённое"
+  },
+  "waitForTranslation": {
+    "message": "Дождаться окончания перевода"
+  },
+  "cancelExport": {
+    "message": "Отмена"
+  },
+  "translateWholePage": {
+    "message": "Перевести всю страницу, затем экспортировать"
+  },
+  "completionScrollConfirm": {
+    "message": "Страница будет прокручена целиком, чтобы Read Frog перевёл её полностью. Это может расходовать вашу платную квоту перевода."
+  },
+  "startCompletionScroll": {
+    "message": "Прокрутить и экспортировать"
+  },
+  "completionScrollRunning": {
+    "message": "Страница прокручивается, пока Read Frog её переводит…"
+  },
+  "completionScrollTimedOut": {
+    "message": "Прошло 60 секунд, а Read Frog всё ещё переводит единицы перевода: $PENDING$.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "Всё равно экспортировать"
+  },
+  "exportCancelled": {
+    "message": "Экспорт отменён."
+  },
+  "nothingTranslated": {
+    "message": "Нет переведённого текста для экспорта. Сначала переведите страницу с помощью Read Frog."
+  },
+  "noUnitFound": {
+    "message": "Read Frog обрабатывал эту страницу, но перевод не найден. Возможно, Read Frog изменил способ отображения переводов."
+  },
+  "reportReadFrogChange": {
+    "message": "Сообщить"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "extName": {
+    "message": "Exportador de Read Frog"
+  },
+  "extDescription": {
+    "message": "Exporta a Markdown las páginas traducidas por Read Frog"
+  },
+  "downloadMarkdown": {
+    "message": "Descargar Markdown"
+  },
+  "saveToObsidian": {
+    "message": "Guardar en Obsidian"
+  },
+  "exportDownloaded": {
+    "message": "Markdown descargado. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportSavedToObsidian": {
+    "message": "Obsidian se ha abierto. La nota está en el portapapeles. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "exportCopiedForObsidian": {
+    "message": "La nota está en el portapapeles. Haz clic en Abrir en Obsidian para crearla. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Abrir en Obsidian"
+  },
+  "exportObsidianOpenFailed": {
+    "message": "No se pudo abrir Obsidian. La nota sigue en el portapapeles para que la pegues a mano."
+  },
+  "exportFailed": {
+    "message": "La exportación ha fallado. Recarga la página e inténtalo de nuevo."
+  },
+  "commandExportMarkdown": {
+    "message": "Exportar Markdown"
+  },
+  "settingsVaultName": {
+    "message": "Nombre de la bóveda de Obsidian"
+  },
+  "settingsVaultNameHint": {
+    "message": "Déjalo vacío para descargar archivos Markdown en su lugar."
+  },
+  "settingsFolderPath": {
+    "message": "Carpeta de la bóveda"
+  },
+  "settingsLayout": {
+    "message": "Disposición"
+  },
+  "layoutOriginalQuoted": {
+    "message": "Original citado"
+  },
+  "layoutOriginalOmitted": {
+    "message": "Original omitido"
+  },
+  "layoutOriginalFolded": {
+    "message": "Original plegado"
+  },
+  "settingsExportScope": {
+    "message": "Alcance de la exportación"
+  },
+  "exportScopeArticle": {
+    "message": "Solo el artículo principal"
+  },
+  "exportScopeWholePage": {
+    "message": "Página completa"
+  },
+  "settingsSaved": {
+    "message": "Ajustes guardados."
+  },
+  "settingsSaveFailed": {
+    "message": "No se pudieron guardar los ajustes. Inténtalo de nuevo."
+  },
+  "exportPdf": {
+    "message": "Exportar PDF"
+  },
+  "printPageOpened": {
+    "message": "Página de impresión abierta."
+  },
+  "commandExportPdf": {
+    "message": "Exportar PDF"
+  },
+  "nothingToPrint": {
+    "message": "No hay nada que imprimir. Vuelve a exportar la página desde la ventana emergente."
+  },
+  "originalUnavailable": {
+    "message": "El texto original no está disponible: el modo solo traducción de Read Frog lo ha sustituido en la página."
+  },
+  "incompletePagePrompt": {
+    "message": "Read Frog todavía está traduciendo parte de esta página."
+  },
+  "exportWhatIsTranslated": {
+    "message": "Exportar lo traducido"
+  },
+  "waitForTranslation": {
+    "message": "Esperar a que termine la traducción"
+  },
+  "cancelExport": {
+    "message": "Cancelar"
+  },
+  "translateWholePage": {
+    "message": "Traducir toda la página y luego exportar"
+  },
+  "completionScrollConfirm": {
+    "message": "Se desplazará por toda la página para que Read Frog la traduzca entera, lo que puede consumir tu cuota de traducción de pago."
+  },
+  "startCompletionScroll": {
+    "message": "Desplazar y exportar"
+  },
+  "completionScrollRunning": {
+    "message": "Desplazando la página mientras Read Frog la traduce…"
+  },
+  "completionScrollTimedOut": {
+    "message": "Tras 60 segundos, Read Frog sigue traduciendo $PENDING$ unidades de traducción.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "Exportar de todos modos"
+  },
+  "exportCancelled": {
+    "message": "Exportación cancelada."
+  },
+  "nothingTranslated": {
+    "message": "No hay nada traducido que exportar. Traduce primero la página con Read Frog."
+  },
+  "noUnitFound": {
+    "message": "Read Frog ha trabajado en esta página, pero no se encontró ninguna traducción. Puede que Read Frog haya cambiado la forma de mostrar las traducciones."
+  },
+  "reportReadFrogChange": {
+    "message": "Informar"
+  }
+}
