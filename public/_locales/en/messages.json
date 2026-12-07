@@ -37,6 +37,22 @@
       }
     }
   },
+  "exportCopiedForObsidian": {
+    "message": "Your clipboard now holds the note. Click Open in Obsidian to create it. $TRANSLATED$ of $TOTAL$ units translated.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
+  "openInObsidian": {
+    "message": "Open in Obsidian"
+  },
   "exportObsidianOpenFailed": {
     "message": "Could not open Obsidian. Your clipboard still holds the note so you can paste it manually."
   },

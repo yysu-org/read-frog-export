@@ -7,7 +7,12 @@ import {
 import { ObsidianOpenError } from "../destinations/obsidian"
 import type { ExportResult, NothingToExport } from "../export/export-page"
 
-export type ExportSummary = Pick<ExportResult, "counts" | "originalUnavailable">
+export type ExportSummary = Pick<ExportResult, "counts" | "originalUnavailable"> & {
+  // Set when the note is on the clipboard and Obsidian still has to be opened.
+  // Chromium launches obsidian:// only with user activation, so without a click
+  // in the popup the reader opens it with the "Open in Obsidian" button.
+  openInObsidian?: () => Promise<void> | void
+}
 export type MarkdownDestination = "download" | "obsidian"
 
 const ISSUE_TRACKER_URL = "https://github.com/yysu-org/read-frog-export/issues"
@@ -43,6 +48,7 @@ export type IncompletePageChoice = "export-translated" | "wait" | "cancel"
 export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
   const status = doc.querySelector<HTMLElement>("#status")!
   const markdownButton = doc.querySelector<HTMLButtonElement>("#export-markdown")!
+  const openInObsidianButton = doc.querySelector<HTMLButtonElement>("#open-in-obsidian")!
 
   for (const element of doc.querySelectorAll<HTMLElement>("[data-i18n]")) {
     element.textContent = deps.message(element.dataset.i18n!)
@@ -55,10 +61,21 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     destination === "obsidian" ? "saveToObsidian" : "downloadMarkdown",
   )
 
-  const exports: Record<PendingAction, { button: HTMLButtonElement; run: () => Promise<string> }> = {
+  const exports: Record<
+    PendingAction,
+    { button: HTMLButtonElement; run: (clicked: boolean) => Promise<string> }
+  > = {
     [MARKDOWN_EXPORT_COMMAND]: {
       button: markdownButton,
-      run: async () => markdownStatus(await deps.exportMarkdown()),
+      run: async (clicked) => {
+        const summary = await deps.exportMarkdown()
+        if (summary.openInObsidian && !clicked) {
+          offerOpenInObsidian(summary)
+          return countedStatus("exportCopiedForObsidian", summary)
+        }
+        await summary.openInObsidian?.()
+        return markdownStatus(summary)
+      },
     },
     [PDF_EXPORT_COMMAND]: {
       button: doc.querySelector<HTMLButtonElement>("#export-pdf")!,
@@ -76,10 +93,28 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     cancel: doc.querySelector<HTMLButtonElement>("#cancel-export")!,
   }
 
-  function markdownStatus({ counts, originalUnavailable }: ExportSummary): string {
-    const key = destination === "obsidian" ? "exportSavedToObsidian" : "exportDownloaded"
+  function markdownStatus(summary: ExportSummary): string {
+    return countedStatus(destination === "obsidian" ? "exportSavedToObsidian" : "exportDownloaded", summary)
+  }
+
+  function countedStatus(key: string, { counts, originalUnavailable }: ExportSummary): string {
     const translated = deps.message(key, [String(counts.translated), String(counts.total)])
     return originalUnavailable ? `${translated} ${deps.message("originalUnavailable")}` : translated
+  }
+
+  function offerOpenInObsidian(summary: ExportSummary): void {
+    openInObsidianButton.hidden = false
+    openInObsidianButton.onclick = async () => {
+      try {
+        await summary.openInObsidian!()
+        openInObsidianButton.hidden = true
+        openInObsidianButton.onclick = null
+        status.textContent = markdownStatus(summary)
+      } catch (error) {
+        console.error(error)
+        status.textContent = deps.message("exportObsidianOpenFailed")
+      }
+    }
   }
 
   function askAboutIncompletePage(): Promise<IncompletePageChoice> {
@@ -108,8 +143,10 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     status.replaceChildren(`${deps.message("noUnitFound")} `, report)
   }
 
-  async function runExport(action: PendingAction): Promise<void> {
+  async function runExport(action: PendingAction, clicked: boolean): Promise<void> {
     for (const button of buttons) button.disabled = true
+    openInObsidianButton.hidden = true
+    openInObsidianButton.onclick = null
     status.textContent = ""
     try {
       if (await deps.isIncompletePage?.()) {
@@ -119,7 +156,7 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
           return
         }
       }
-      status.textContent = await exports[action].run()
+      status.textContent = await exports[action].run(clicked)
     } catch (error) {
       if (error instanceof NothingToExportError) {
         showNothingToExport(error.reason)
@@ -136,12 +173,12 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
 
   for (const [action, { button }] of Object.entries(exports) as [PendingAction, { button: HTMLButtonElement }][]) {
     button.addEventListener("click", () => {
-      void runExport(action)
+      void runExport(action, true)
     })
   }
 
   const pendingAction = await deps.pendingActions.consume()
   if (pendingAction !== null) {
-    await runExport(pendingAction)
+    await runExport(pendingAction, false)
   }
 }

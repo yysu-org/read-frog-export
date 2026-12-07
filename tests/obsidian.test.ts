@@ -239,3 +239,103 @@ describe("popup Obsidian destination", () => {
     }
   })
 })
+
+function pendingMarkdownExport(): PendingActionStore {
+  let pending: "export-markdown" | null = "export-markdown"
+  return {
+    async set() {},
+    async consume() {
+      const action = pending
+      pending = null
+      return action
+    },
+    async clear() {},
+  }
+}
+
+describe("popup Obsidian destination without a click in the popup", () => {
+  it("copies the note, then opens Obsidian only when the Open in Obsidian button is clicked", async () => {
+    const doc = createPopupDocument()
+    const openInObsidian = vi.fn(async () => {})
+
+    await initPopup(doc, {
+      message: getMessage,
+      loadDestination: async () => "obsidian",
+      exportMarkdown: async () => ({ ...SUMMARY, openInObsidian }),
+      exportPdf: async () => {},
+      pendingActions: pendingMarkdownExport(),
+    })
+
+    const status = doc.querySelector("#status")!
+    const openButton = doc.querySelector<HTMLButtonElement>("#open-in-obsidian")!
+    expect(status.textContent).toBe(
+      "Your clipboard now holds the note. Click Open in Obsidian to create it. 2 of 2 units translated.",
+    )
+    expect(openButton.hidden).toBe(false)
+    expect(openButton.textContent).toBe("Open in Obsidian")
+    expect(openInObsidian).not.toHaveBeenCalled()
+
+    openButton.click()
+
+    await vi.waitFor(() => {
+      expect(status.textContent).toBe(
+        "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
+      )
+    })
+    expect(openInObsidian).toHaveBeenCalledTimes(1)
+    expect(openButton.hidden).toBe(true)
+  })
+
+  it("tells the user the note stays on the clipboard when the Open in Obsidian button fails", async () => {
+    const doc = createPopupDocument()
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+
+    try {
+      await initPopup(doc, {
+        message: getMessage,
+        loadDestination: async () => "obsidian",
+        exportMarkdown: async () => ({
+          ...SUMMARY,
+          openInObsidian: async () => {
+            throw new ObsidianOpenError(new Error("No handler"))
+          },
+        }),
+        exportPdf: async () => {},
+        pendingActions: pendingMarkdownExport(),
+      })
+
+      doc.querySelector<HTMLButtonElement>("#open-in-obsidian")!.click()
+
+      await vi.waitFor(() => {
+        expect(doc.querySelector("#status")!.textContent).toBe(
+          "Could not open Obsidian. Your clipboard still holds the note so you can paste it manually.",
+        )
+      })
+    } finally {
+      errorSpy.mockRestore()
+    }
+  })
+
+  it("opens Obsidian straight away when the export is started by a click in the popup", async () => {
+    const doc = createPopupDocument()
+    const openInObsidian = vi.fn(async () => {})
+
+    await initPopup(doc, {
+      message: getMessage,
+      loadDestination: async () => "obsidian",
+      exportMarkdown: async () => ({ ...SUMMARY, openInObsidian }),
+      exportPdf: async () => {},
+      pendingActions: emptyPendingActions,
+    })
+
+    doc.querySelector<HTMLButtonElement>("#export-markdown")!.click()
+
+    await vi.waitFor(() => {
+      expect(doc.querySelector("#status")!.textContent).toBe(
+        "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
+      )
+    })
+    expect(openInObsidian).toHaveBeenCalledTimes(1)
+    expect(doc.querySelector<HTMLButtonElement>("#open-in-obsidian")!.hidden).toBe(true)
+  })
+})

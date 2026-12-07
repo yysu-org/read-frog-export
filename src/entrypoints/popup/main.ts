@@ -1,10 +1,10 @@
 import { browser } from "wxt/browser"
 import { createSessionPendingActionStore } from "../../commands/pending-action"
-import { hasObsidianVault, saveToObsidian } from "../../destinations/obsidian"
+import { copyNoteForObsidian, hasObsidianVault, openObsidianUri } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
 import { PRINT_DOCUMENT_KEY, type PrintableDocument } from "../../export/print"
 import { loadSettings } from "../../export/settings"
-import { initPopup, requireSomethingToExport } from "../../popup/controller"
+import { type ExportSummary, initPopup, requireSomethingToExport } from "../../popup/controller"
 
 const message = (key: string, substitutions?: string[]) =>
   browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0], substitutions)
@@ -13,16 +13,16 @@ void initPopup(document, {
   message,
   loadDestination: async () =>
     hasObsidianVault(await loadSettings(browser.storage.sync)) ? "obsidian" : "download",
-  exportMarkdown: async () => {
+  exportMarkdown: async (): Promise<ExportSummary> => {
     const [settings, result] = await Promise.all([
       loadSettings(browser.storage.sync),
       exportActiveTab(),
     ])
     if (hasObsidianVault(settings)) {
-      await saveToObsidian(result, settings, { writeClipboard, openUri })
-    } else {
-      await download(result)
+      const uri = await copyNoteForObsidian(result, settings, { writeClipboard })
+      return { ...result, openInObsidian: () => openObsidianUri(uri, { openUri }) }
     }
+    await download(result)
     return result
   },
   exportPdf: async () => {
