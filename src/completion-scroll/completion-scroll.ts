@@ -55,6 +55,7 @@ async function scrollUntilComplete(
   // Read Frog only translates units it has seen, and the reader may have
   // landed partway down the page.
   page.scrollTo({ left, top: 0 })
+  await clock.sleep(STEP_PAUSE_MS)
   while (clock.now() < deadline) {
     if (!stuck && !atBottom(page)) {
       quietSince = null
