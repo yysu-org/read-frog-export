@@ -65,9 +65,9 @@ export function unitOfWrapper(wrapper: HTMLElement): TranslationUnit {
   // Translation-only fallback form: the wrapper holds the translated markup and
   // the originals are gone.
   if (state === "translated" && !content) {
-    return { state, original: null, originalHtml: null, translation: text(withoutWrappers(wrapper, false)) }
+    return { state, original: null, originalHtml: null, translation: text(detachedCopy(wrapper, false)) }
   }
-  const nodes = originalNodes(wrapper).map((node) => withoutWrappers(node))
+  const nodes = originalNodes(wrapper).map((node) => detachedCopy(node))
   return {
     state,
     original: normalizeText(nodes.map((node) => node.textContent ?? "").join("")),
@@ -104,8 +104,8 @@ export function unitOfUntranslatedParagraph(element: Element, excluded?: string)
 // A copy of the element without nested units, Read Frog's interface, and
 // descendants matching `excluded`.
 function ownContent(element: Element, excluded?: string): Element {
-  const copy = element.cloneNode(true) as Element
-  const removed = [UNIT_ROOT, READ_FROG_UI, excluded].filter(Boolean).join(", ")
+  const copy = detachedCopy(element, false) as Element
+  const removed = [UNIT_ROOT, excluded].filter(Boolean).join(", ")
   copy.querySelectorAll(removed).forEach((nested) => nested.remove())
   return copy
 }
@@ -113,7 +113,7 @@ function ownContent(element: Element, excluded?: string): Element {
 // Read Frog appends the wrapper inside the element it translated, unless the
 // translated text is a run of inline nodes inside a container that also holds
 // blocks; then the wrapper follows the run as a sibling.
-function originalNodes(wrapper: HTMLElement): Node[] {
+export function originalNodes(wrapper: HTMLElement): Node[] {
   const parent = wrapper.parentElement
   if (!parent) return []
   const siblings = [...parent.childNodes].filter((node) => node !== wrapper)
@@ -127,15 +127,30 @@ function originalNodes(wrapper: HTMLElement): Node[] {
   return run
 }
 
-// Works on a copy: the page itself is never written to (ADR 0001). Read Frog's
-// interface is always removed; nested wrappers too unless `wrappers` is false.
-export function withoutWrappers(node: Node, wrappers = true): Node {
+// A copy without Read Frog's interface, and without nested wrappers unless
+// `wrappers` is false, whose links and image addresses are absolute. The page
+// itself is never written to (ADR 0001).
+export function detachedCopy(node: Node, wrappers = true): Node {
   const copy = node.cloneNode(true)
-  if (copy.nodeType === Node.ELEMENT_NODE) {
-    const removed = wrappers ? `${TRANSLATION_WRAPPER}, ${READ_FROG_UI}` : READ_FROG_UI
-    ;(copy as Element).querySelectorAll(removed).forEach((element) => element.remove())
+  if (copy.nodeType !== Node.ELEMENT_NODE) return copy
+  const element = copy as Element
+  const removed = wrappers ? `${TRANSLATION_WRAPPER}, ${READ_FROG_UI}` : READ_FROG_UI
+  element.querySelectorAll(removed).forEach((nested) => nested.remove())
+  for (const linked of [element, ...element.querySelectorAll("[href], [src]")]) {
+    for (const attribute of ["href", "src"]) {
+      const value = linked.getAttribute(attribute)
+      if (value !== null) linked.setAttribute(attribute, absoluteUrl(value, node.baseURI))
+    }
   }
   return copy
+}
+
+function absoluteUrl(value: string, base: string): string {
+  try {
+    return new URL(value, base).href
+  } catch {
+    return value
+  }
 }
 
 function markup(node: Node): string {
@@ -154,7 +169,7 @@ export function isReadFrogUi(element: Element): boolean {
   return element.matches(READ_FROG_UI)
 }
 
-function isBlock(node: Node): boolean {
+export function isBlock(node: Node): boolean {
   return node.nodeType === Node.ELEMENT_NODE && BLOCK_TAGS.has((node as Element).tagName)
 }
 
