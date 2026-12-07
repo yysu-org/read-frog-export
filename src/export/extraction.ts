@@ -14,8 +14,13 @@ const BLOCK_TAGS = new Set([
   "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "UL",
 ])
 
-export function findTranslationUnits(root: ParentNode): TranslationUnit[] {
-  return [...root.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)].map(unitOfWrapper)
+export function findTranslationUnits(
+  root: ParentNode,
+  inScope: (element: Element) => boolean = () => true,
+): TranslationUnit[] {
+  return [...root.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)]
+    .filter(inScope)
+    .map(unitOfWrapper)
 }
 
 export function unitOfWrapper(wrapper: HTMLElement): TranslationUnit {

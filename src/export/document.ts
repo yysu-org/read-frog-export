@@ -74,8 +74,9 @@ const HEADING_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6"])
 export function buildDocument(
   root: Element,
   page: { title: string; source: string; saved: Date },
+  inScope: (element: Element) => boolean = () => true,
 ): ExportDocument {
-  const blocks = tidy(blocksIn(root))
+  const blocks = tidy(blocksIn(root, inScope))
   const top = topHeading(blocks)
   if (!top) return { ...page, originalTitle: null, blocks }
 
@@ -91,29 +92,35 @@ export function buildDocument(
   }
 }
 
-function blocksIn(container: Element): Block[] {
-  return [...container.children].flatMap(blocksOf)
+function blocksIn(container: Element, inScope: (element: Element) => boolean): Block[] {
+  return [...container.children].flatMap((child) => blocksOf(child, inScope))
 }
 
-function blocksOf(element: Element): Block[] {
-  if (isWrapper(element)) return [{ type: "paragraph", unit: unitOfWrapper(element as HTMLElement) }]
-  if (HEADING_TAGS.has(element.tagName)) {
-    return [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
+function blocksOf(element: Element, inScope: (element: Element) => boolean): Block[] {
+  if (isWrapper(element)) {
+    return inScope(element) ? [{ type: "paragraph", unit: unitOfWrapper(element as HTMLElement) }] : []
   }
-  if (element.tagName === "UL" || element.tagName === "OL") return [listOf(element)]
-  if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: blocksIn(element) }]
-  if (element.tagName === "PRE") return [codeOf(element)]
+  if (HEADING_TAGS.has(element.tagName)) {
+    return inScope(element)
+      ? [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
+      : []
+  }
+  if (element.tagName === "UL" || element.tagName === "OL") return inScope(element) ? [listOf(element)] : []
+  if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: blocksIn(element, inScope) }]
+  if (element.tagName === "PRE") return inScope(element) ? [codeOf(element)] : []
   if (element.tagName === "TABLE") {
+    if (!inScope(element)) return []
     const rows = [...(element as HTMLTableElement).rows].map((row) =>
       [...row.cells].map((cell) => unitOfElement(cell)),
     )
     return [{ type: "table", rows }]
   }
   if (element.tagName === "IMG") {
+    if (!inScope(element)) return []
     const image = element as HTMLImageElement
     return [{ type: "image", src: image.src, alt: image.alt }]
   }
-  return blocksIn(element)
+  return blocksIn(element, inScope)
 }
 
 function codeOf(pre: Element): CodeBlock {

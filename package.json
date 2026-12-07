@@ -26,6 +26,7 @@
     "wxt": "0.21.5"
   },
   "dependencies": {
+    "@mozilla/readability": "0.6.0",
     "turndown": "7.2.0"
   }
 }
