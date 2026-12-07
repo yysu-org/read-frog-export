@@ -1,0 +1,37 @@
+body {
+  margin: 0;
+  padding: 16px;
+  max-width: 480px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+input[type="text"] {
+  padding: 6px;
+  font: inherit;
+}
+
+.hint {
+  margin: -8px 0 0;
+  color: #666;
+  font-size: 12px;
+}
+
+#status:empty {
+  display: none;
+}
