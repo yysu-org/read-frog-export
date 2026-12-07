@@ -43,7 +43,7 @@ test("on an Incomplete Page, exporting what is translated renders Pending units 
   await popup.getByRole("button", { name: "Download Markdown" }).click()
 
   await expect(popup.getByText("Read Frog is still translating part of this page.")).toBeVisible()
-  await expect(popup.getByRole("button", { name: "Wait for translation to finish" })).toBeDisabled()
+  await expect(popup.getByRole("button", { name: "Wait for translation to finish" })).toBeEnabled()
   expect(readdirSync(downloads)).toEqual([])
 
   await popup.getByRole("button", { name: "Export what is translated" }).click()

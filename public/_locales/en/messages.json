@@ -125,6 +125,30 @@
   "cancelExport": {
     "message": "Cancel"
   },
+  "translateWholePage": {
+    "message": "Translate the whole page, then export"
+  },
+  "completionScrollConfirm": {
+    "message": "This scrolls through the whole page so Read Frog translates all of it, which may use your paid translation quota."
+  },
+  "startCompletionScroll": {
+    "message": "Scroll and export"
+  },
+  "completionScrollRunning": {
+    "message": "Scrolling the page while Read Frog translates it…"
+  },
+  "completionScrollTimedOut": {
+    "message": "Read Frog is still translating $PENDING$ units after 60 seconds.",
+    "placeholders": {
+      "pending": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exportAnyway": {
+    "message": "Export anyway"
+  },
   "exportCancelled": {
     "message": "Export cancelled."
   },

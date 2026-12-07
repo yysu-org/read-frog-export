@@ -8,11 +8,22 @@
   <body>
     <button id="export-markdown" type="button" data-i18n="downloadMarkdown"></button>
     <button id="export-pdf" type="button" data-i18n="exportPdf"></button>
+    <button id="translate-whole-page" type="button" data-i18n="translateWholePage"></button>
     <div id="incomplete-page" role="group" aria-labelledby="incomplete-page-message" hidden>
       <p id="incomplete-page-message" data-i18n="incompletePagePrompt"></p>
       <button id="export-translated" type="button" data-i18n="exportWhatIsTranslated"></button>
-      <button id="wait-for-translation" type="button" data-i18n="waitForTranslation" disabled></button>
+      <button id="wait-for-translation" type="button" data-i18n="waitForTranslation"></button>
       <button id="cancel-export" type="button" data-i18n="cancelExport"></button>
+    </div>
+    <div id="completion-scroll-confirm" role="group" aria-labelledby="completion-scroll-confirm-message" hidden>
+      <p id="completion-scroll-confirm-message" data-i18n="completionScrollConfirm"></p>
+      <button id="start-completion-scroll" type="button" data-i18n="startCompletionScroll"></button>
+      <button id="cancel-completion-scroll" type="button" data-i18n="cancelExport"></button>
+    </div>
+    <div id="completion-scroll-timeout" role="group" aria-labelledby="completion-scroll-timeout-message" hidden>
+      <p id="completion-scroll-timeout-message"></p>
+      <button id="export-anyway" type="button" data-i18n="exportAnyway"></button>
+      <button id="cancel-after-timeout" type="button" data-i18n="cancelExport"></button>
     </div>
     <p id="status" role="status"></p>
     <button id="open-in-obsidian" type="button" data-i18n="openInObsidian" hidden></button>
