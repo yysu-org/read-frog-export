@@ -116,6 +116,10 @@ describe("file name", () => {
     )
   })
 
+  it("removes control and format characters, which Chrome rejects in a download name", () => {
+    expect(fileNameFor("می\u200Cخواهم\u200Eبروم")).toBe("2026-12-07 میخواهمبروم")
+  })
+
   it("is capped at 120 characters", () => {
     const name = fileNameFor("狐".repeat(200))
 

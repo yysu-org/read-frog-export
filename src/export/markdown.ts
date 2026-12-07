@@ -41,9 +41,15 @@ function localDate(date: Date): string {
 
 const FILE_NAME_LIMIT = 120
 const OBSIDIAN_FORBIDDEN = /[*"\\/<>:|?#^[\]]/g
+// Chrome rejects a download whose name contains any control or format character.
+const CHROME_FORBIDDEN = /[\p{Cc}\p{Cf}]/gu
 
 export function markdownFileName(document: ExportDocument): string {
-  const title = document.title.replace(OBSIDIAN_FORBIDDEN, "").replace(/\s+/g, " ").trim()
+  const title = document.title
+    .replace(OBSIDIAN_FORBIDDEN, "")
+    .replace(CHROME_FORBIDDEN, "")
+    .replace(/\s+/g, " ")
+    .trim()
   const name = `${localDate(document.saved)} ${title}`.trim()
   return Array.from(name).slice(0, FILE_NAME_LIMIT).join("").trim()
 }
