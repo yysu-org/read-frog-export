@@ -113,11 +113,17 @@ function blocksOf(element: Element, inScope: (element: Element) => boolean): Blo
       ? [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
       : []
   }
-  if (element.tagName === "UL" || element.tagName === "OL") return inScope(element) ? [listOf(element)] : []
+  // Readability unwraps some containers (a single-cell table, for one), so an
+  // out-of-scope container can still hold in-scope content.
+  if (element.tagName === "UL" || element.tagName === "OL") {
+    return inScope(element) ? [listOf(element)] : blocksIn(element, inScope)
+  }
   if (element.tagName === "BLOCKQUOTE") return [{ type: "quote", blocks: quoteBlocks(element, inScope) }]
   if (element.tagName === "PRE") return inScope(element) ? [codeOf(element)] : []
   if (element.tagName === "TABLE") {
-    return inScope(element) ? [{ type: "table", rows: tableRows(element as HTMLTableElement) }] : []
+    return inScope(element)
+      ? [{ type: "table", rows: tableRows(element as HTMLTableElement) }]
+      : blocksIn(element, inScope)
   }
   if (element.tagName === "IMG") {
     if (!inScope(element)) return []
@@ -152,13 +158,26 @@ function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Bl
   }
   const blocks: Block[] = []
   let run: Node[] = []
+  // Images stay in the run so a wrapper's Original can reach back past them;
+  // they become image blocks of their own, as in any paragraph.
   const flush = () => {
-    if (run.length > 0 && inScope(quote)) blocks.push({ type: "paragraph", unit: unitOfNodes(quote, run) })
+    if (run.length > 0 && inScope(quote)) {
+      const images = run.flatMap((node) =>
+        node.nodeType !== Node.ELEMENT_NODE
+          ? []
+          : (node as Element).tagName === "IMG"
+            ? [node as Element]
+            : [...(node as Element).querySelectorAll("img")],
+      )
+      blocks.push(...images.flatMap((image) => blocksOf(image, inScope)))
+      const unit = unitOfNodes(quote, run)
+      if (!isEmptyUnit(unit)) blocks.push(paragraphOf(unit, quote))
+    }
     run = []
   }
   for (const node of quote.childNodes) {
     const isText = node.nodeType === Node.TEXT_NODE
-    const isInline = node.nodeType === Node.ELEMENT_NODE && !isBlock(node) && (node as Element).tagName !== "IMG"
+    const isInline = node.nodeType === Node.ELEMENT_NODE && !isBlock(node)
     if (isText || isInline) {
       run.push(node)
       continue
@@ -180,17 +199,24 @@ function paragraphOf(unit: TranslationUnit, element: Element): ParagraphBlock {
   return { type: "paragraph", unit: { ...unit, originalHtml: template.innerHTML } }
 }
 
+// Spans come from the page, so the grid is bounded: a span never reaches past
+// its row group (as in HTML's table model) or past this many columns.
+const MAX_TABLE_COLUMNS = 1000
+
 // Markdown cannot merge cells, so a cell spanning several positions keeps the
 // first one and leaves the others empty, keeping every column aligned.
 function tableRows(table: HTMLTableElement): TranslationUnit[][] {
   const grid: TranslationUnit[][] = []
   ;[...table.rows].forEach((row, rowIndex) => {
+    const group = row.parentElement as HTMLTableSectionElement | HTMLTableElement
+    const rowsLeftInGroup = [...group.children].filter((child) => child.tagName === "TR").length - row.sectionRowIndex
     let column = 0
     for (const cell of row.cells) {
       while (grid[rowIndex]?.[column]) column++
+      if (column >= MAX_TABLE_COLUMNS) break
       const unit = unitOfElement(cell)
-      const rowSpan = cell.rowSpan === 0 ? table.rows.length - rowIndex : Math.max(1, cell.rowSpan)
-      const colSpan = Math.max(1, cell.colSpan)
+      const rowSpan = cell.rowSpan === 0 ? rowsLeftInGroup : Math.min(Math.max(1, cell.rowSpan), rowsLeftInGroup)
+      const colSpan = Math.min(Math.max(1, cell.colSpan), MAX_TABLE_COLUMNS - column)
       for (let rowOffset = 0; rowOffset < rowSpan; rowOffset++) {
         for (let columnOffset = 0; columnOffset < colSpan; columnOffset++) {
           const spanned = rowOffset > 0 || columnOffset > 0
@@ -200,9 +226,9 @@ function tableRows(table: HTMLTableElement): TranslationUnit[][] {
       column += colSpan
     }
   })
-  return grid
-    .slice(0, table.rows.length)
-    .map((row) => Array.from(row ?? [], (cell) => cell ?? emptyUnit()))
+  return Array.from({ length: table.rows.length }, (_, rowIndex) =>
+    Array.from(grid[rowIndex] ?? [], (cell) => cell ?? emptyUnit()),
+  ).filter((row) => row.length > 0)
 }
 
 function emptyUnit(): TranslationUnit {

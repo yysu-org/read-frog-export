@@ -51,6 +51,28 @@ describe("Export Scope", () => {
     expect(result.counts).toEqual({ translated: 10, total: 10 })
   })
 
+  it("keeps a translated passage in a single-cell table, which Readability unwraps", () => {
+    const html = `<!doctype html>
+<html lang="en">
+  <head><title>Foxes in Winter</title></head>
+  <body>
+    <div>
+        <p>Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Part 1.<span class="notranslate read-frog-translated-content-wrapper" data-read-frog-translation-mode="bilingual"><br><span class="notranslate read-frog-translated-block-content">翻譯段落1。</span></span></p>
+        <p>Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Part 2.<span class="notranslate read-frog-translated-content-wrapper" data-read-frog-translation-mode="bilingual"><br><span class="notranslate read-frog-translated-block-content">翻譯段落2。</span></span></p>
+        <p>Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Part 3.<span class="notranslate read-frog-translated-content-wrapper" data-read-frog-translation-mode="bilingual"><br><span class="notranslate read-frog-translated-block-content">翻譯段落3。</span></span></p>
+        <table><tr><td>
+        <p>Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Red foxes grow a dense winter coat and hunt small rodents beneath the snow, listening carefully for the faint rustle of movement before pouncing with remarkable precision. Part 4.<span class="notranslate read-frog-translated-content-wrapper" data-read-frog-translation-mode="bilingual"><br><span class="notranslate read-frog-translated-block-content">翻譯段落4。</span></span></p>
+        </td></tr></table>
+    </div>
+  </body>
+</html>`
+    const page = new JSDOM(html, { url: "https://example.com/foxes-in-winter" }).window.document
+
+    const result = exportPage(page, { layout: "original-quoted", exportScope: "article" }, SAVED)
+
+    for (let i = 1; i <= 4; i++) expect(result.markdown).toContain(`翻譯段落${i}。`)
+  })
+
   it("falls back to Whole-page Scope when Readability finds no article", () => {
     const html = `<!doctype html>
 <html lang="en">
