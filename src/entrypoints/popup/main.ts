@@ -4,7 +4,7 @@ import { hasObsidianVault, saveToObsidian } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
 import { PRINT_DOCUMENT_KEY, type PrintableDocument } from "../../export/print"
 import { loadSettings } from "../../export/settings"
-import { initPopup } from "../../popup/controller"
+import { initPopup, requireSomethingToExport } from "../../popup/controller"
 
 const message = (key: string, substitutions?: string[]) =>
   browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0], substitutions)
@@ -39,7 +39,7 @@ async function exportActiveTab(): Promise<ExportResult> {
     target: { tabId: tab.id },
     files: ["/export-page.js"],
   })
-  return injection!.result as ExportResult
+  return requireSomethingToExport(injection!.result as ExportResult)
 }
 
 async function download(result: ExportResult): Promise<void> {

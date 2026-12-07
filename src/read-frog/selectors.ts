@@ -26,6 +26,16 @@ export const ERROR_CONTAINER = ".read-frog-translation-error-container"
 // decide that a unit is translated.
 export const PARAGRAPH = "[data-read-frog-paragraph]"
 
+// Labels Read Frog's page walker leaves on page content it visits, whether or
+// not anything was translated. Never evidence of a Translation (ADR 0001); only
+// used to tell a page Read Frog has worked on from one it has not.
+export const TRACES = [
+  "[data-read-frog-walked]",
+  "[data-read-frog-block-node]",
+  "[data-read-frog-inline-node]",
+  "[data-read-frog-translation-mode]",
+].join(", ")
+
 // Hosts of Read Frog's own interface (toolbars, popovers, floating button,
 // annotation layers, error widgets), plus its spinners. Their content is never
 // page content.

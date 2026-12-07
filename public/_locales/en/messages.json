@@ -96,5 +96,14 @@
   },
   "originalUnavailable": {
     "message": "The original text is unavailable: Read Frog's Translation-only Mode replaced it on the page."
+  },
+  "nothingTranslated": {
+    "message": "Nothing translated to export. Translate the page with Read Frog first."
+  },
+  "noUnitFound": {
+    "message": "Read Frog has worked on this page, but no translation could be found. Read Frog may have changed how it shows translations."
+  },
+  "reportReadFrogChange": {
+    "message": "Report it"
   }
 }
