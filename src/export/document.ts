@@ -152,13 +152,26 @@ function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Bl
   }
   const blocks: Block[] = []
   let run: Node[] = []
+  // Images stay in the run so a wrapper's Original can reach back past them;
+  // they become image blocks of their own, as in any paragraph.
   const flush = () => {
-    if (run.length > 0 && inScope(quote)) blocks.push({ type: "paragraph", unit: unitOfNodes(quote, run) })
+    if (run.length > 0 && inScope(quote)) {
+      const images = run.flatMap((node) =>
+        node.nodeType !== Node.ELEMENT_NODE
+          ? []
+          : (node as Element).tagName === "IMG"
+            ? [node as Element]
+            : [...(node as Element).querySelectorAll("img")],
+      )
+      blocks.push(...images.flatMap((image) => blocksOf(image, inScope)))
+      const unit = unitOfNodes(quote, run)
+      if (!isEmptyUnit(unit)) blocks.push(paragraphOf(unit, quote))
+    }
     run = []
   }
   for (const node of quote.childNodes) {
     const isText = node.nodeType === Node.TEXT_NODE
-    const isInline = node.nodeType === Node.ELEMENT_NODE && !isBlock(node) && (node as Element).tagName !== "IMG"
+    const isInline = node.nodeType === Node.ELEMENT_NODE && !isBlock(node)
     if (isText || isInline) {
       run.push(node)
       continue
