@@ -2,6 +2,8 @@ import { TRANSLATION_CONTENT, TRANSLATION_WRAPPER } from "../read-frog/selectors
 
 export interface TranslationUnit {
   original: string
+  // The Original with its links and inline formatting, as page markup.
+  originalHtml: string
   translation: string | null
 }
 
@@ -13,10 +15,16 @@ const BLOCK_TAGS = new Set([
 ])
 
 export function findTranslationUnits(root: ParentNode): TranslationUnit[] {
-  return [...root.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)].map((wrapper) => ({
-    original: normalizeText(originalNodes(wrapper).map(textWithoutWrappers).join("")),
+  return [...root.querySelectorAll<HTMLElement>(TRANSLATION_WRAPPER)].map(unitOfWrapper)
+}
+
+export function unitOfWrapper(wrapper: HTMLElement): TranslationUnit {
+  const nodes = originalNodes(wrapper).map(withoutWrappers)
+  return {
+    original: normalizeText(nodes.map((node) => node.textContent ?? "").join("")),
+    originalHtml: nodes.map(markup).join(""),
     translation: translationText(wrapper),
-  }))
+  }
 }
 
 function translationText(wrapper: HTMLElement): string | null {
@@ -41,15 +49,24 @@ function originalNodes(wrapper: HTMLElement): Node[] {
   return run
 }
 
-function textWithoutWrappers(node: Node): string {
+// Works on a copy: the page itself is never written to (ADR 0001).
+export function withoutWrappers(node: Node): Node {
   const copy = node.cloneNode(true)
   if (copy.nodeType === Node.ELEMENT_NODE) {
     ;(copy as Element).querySelectorAll(TRANSLATION_WRAPPER).forEach((element) => element.remove())
   }
-  return copy.textContent ?? ""
+  return copy
 }
 
-function isWrapper(node: Node): boolean {
+function markup(node: Node): string {
+  if (node.nodeType === Node.ELEMENT_NODE) return (node as Element).outerHTML
+  if (node.nodeType !== Node.TEXT_NODE) return ""
+  const container = node.ownerDocument!.createElement("div")
+  container.append(node)
+  return container.innerHTML
+}
+
+export function isWrapper(node: Node): boolean {
   return node.nodeType === Node.ELEMENT_NODE && (node as Element).matches(TRANSLATION_WRAPPER)
 }
 
@@ -57,6 +74,6 @@ function isBlock(node: Node): boolean {
   return node.nodeType === Node.ELEMENT_NODE && BLOCK_TAGS.has((node as Element).tagName)
 }
 
-function normalizeText(text: string): string {
+export function normalizeText(text: string): string {
   return text.replace(/\s+/g, " ").trim()
 }
