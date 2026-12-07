@@ -19,7 +19,7 @@ export function findTranslationUnits(root: ParentNode): TranslationUnit[] {
 }
 
 export function unitOfWrapper(wrapper: HTMLElement): TranslationUnit {
-  const nodes = originalNodes(wrapper).map(withoutWrappers)
+  const nodes = originalNodes(wrapper).map(detachedCopy)
   return {
     original: normalizeText(nodes.map((node) => node.textContent ?? "").join("")),
     originalHtml: nodes.map(markup).join(""),
@@ -49,13 +49,28 @@ export function originalNodes(wrapper: HTMLElement): Node[] {
   return run
 }
 
-// Works on a copy: the page itself is never written to (ADR 0001).
-export function withoutWrappers(node: Node): Node {
+// A copy without translation wrappers whose links and image addresses are
+// absolute. The page itself is never written to (ADR 0001).
+export function detachedCopy(node: Node): Node {
   const copy = node.cloneNode(true)
-  if (copy.nodeType === Node.ELEMENT_NODE) {
-    ;(copy as Element).querySelectorAll(TRANSLATION_WRAPPER).forEach((element) => element.remove())
+  if (copy.nodeType !== Node.ELEMENT_NODE) return copy
+  const element = copy as Element
+  element.querySelectorAll(TRANSLATION_WRAPPER).forEach((wrapper) => wrapper.remove())
+  for (const linked of [element, ...element.querySelectorAll("[href], [src]")]) {
+    for (const attribute of ["href", "src"]) {
+      const value = linked.getAttribute(attribute)
+      if (value !== null) linked.setAttribute(attribute, absoluteUrl(value, node.baseURI))
+    }
   }
   return copy
+}
+
+function absoluteUrl(value: string, base: string): string {
+  try {
+    return new URL(value, base).href
+  } catch {
+    return value
+  }
 }
 
 function markup(node: Node): string {

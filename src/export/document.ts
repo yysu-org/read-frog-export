@@ -4,7 +4,7 @@ import {
   normalizeText,
   originalNodes,
   unitOfWrapper,
-  withoutWrappers,
+  detachedCopy,
   type TranslationUnit,
 } from "./extraction"
 
@@ -145,7 +145,7 @@ function codeOf(pre: Element): CodeBlock {
   const languageClass = [pre, ...pre.querySelectorAll("code")]
     .map((element) => /(?:^|\s)(?:language|lang)-(\S+)/.exec(element.className)?.[1])
     .find(Boolean)
-  return { type: "code", text: withoutWrappers(pre).textContent ?? "", language: languageClass ?? null }
+  return { type: "code", text: detachedCopy(pre).textContent ?? "", language: languageClass ?? null }
 }
 
 const LISTS = "ul, ol"
@@ -204,7 +204,7 @@ function unitOfElement(element: Element, excluded?: string): TranslationUnit {
 
 function untranslatedUnit(nodes: Node[], excluded?: string): TranslationUnit {
   const container = nodes[0]!.ownerDocument!.createElement("div")
-  container.append(...nodes.map(withoutWrappers))
+  container.append(...nodes.map(detachedCopy))
   if (excluded) container.querySelectorAll(excluded).forEach((element) => element.remove())
   return { original: normalizeText(container.textContent ?? ""), originalHtml: container.innerHTML, translation: null }
 }

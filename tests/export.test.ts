@@ -268,4 +268,13 @@ describe("structured page edge cases", () => {
     expect(markdown).toContain("\n- 先聆聽。 Then wait.\n")
     expect(markdown).toContain("\n| 赤狐 Vulpes vulpes<br>Red fox Vulpes vulpes |\n")
   })
+
+  it("resolves relative links against the page address", () => {
+    const markdown = exportBody(`
+      <p>See <a href="ears">the ears</a>.${block("看耳朵。")}</p>
+      <ul><li><a href="/tail#tip">The tail</a> is long.</li></ul>`)
+
+    expect(markdown).toContain("> See [the ears](https://example.com/notes/ears).\n")
+    expect(markdown).toContain("\n- [The tail](https://example.com/tail#tip) is long.\n")
+  })
 })
