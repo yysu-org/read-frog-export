@@ -110,8 +110,7 @@ describe("Completion Scroll", () => {
     const result = await completionScroll(fake.page, fake.clock)
 
     expect(result).toEqual({ timedOut: true, pending: 2 })
-    expect(fake.elapsed()).toBeGreaterThanOrEqual(60_000)
-    expect(fake.elapsed()).toBeLessThanOrEqual(61_000)
+    expect(fake.elapsed()).toBe(60_000)
   })
 
   it.each([

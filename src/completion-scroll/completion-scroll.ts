@@ -37,7 +37,6 @@ export async function completionScroll(page: ScrollablePage, clock: ScrollClock)
   const original = page.scrollPosition()
   try {
     page.scrollTo({ left: original.left, top: 0 })
-    await clock.sleep(STEP_PAUSE_MS)
     return await scrollUntilComplete(page, clock, original.left)
   } finally {
     page.scrollTo(original)
@@ -50,6 +49,8 @@ async function scrollUntilComplete(
   left: number,
 ): Promise<CompletionScrollResult> {
   const deadline = clock.now() + COMPLETION_SCROLL_LIMIT_MS
+  // Lets Read Frog see the top of the page before the first step down.
+  await clock.sleep(STEP_PAUSE_MS)
   let quietSince: number | null = null
   // A page can stop scrolling short of its reported height, for example when
   // the document itself does not scroll.
