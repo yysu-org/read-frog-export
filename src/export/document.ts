@@ -105,7 +105,7 @@ function blocksIn(container: ParentNode): Block[] {
 
 function blocksOf(element: Element): Block[] {
   if (isReadFrogUi(element)) return []
-  if (isWrapper(element)) return [{ type: "paragraph", unit: unitOfWrapper(element) }]
+  if (isWrapper(element)) return [paragraphOf(unitOfWrapper(element), element)]
   if (HEADING_TAGS.has(element.tagName)) {
     return [{ type: "heading", level: Number(element.tagName[1]), unit: unitOfElement(element) }]
   }
@@ -121,9 +121,19 @@ function blocksOf(element: Element): Block[] {
     return [{ type: "paragraph", unit: unitOfTranslationOnlyElement(element) }, ...blocksIn(element)]
   }
   if (isUntranslatedParagraph(element)) {
-    return [{ type: "paragraph", unit: unitOfUntranslatedParagraph(element) }, ...blocksIn(element)]
+    return [paragraphOf(unitOfUntranslatedParagraph(element), element), ...blocksIn(element)]
   }
   return [...(element.shadowRoot ? blocksIn(element.shadowRoot) : []), ...blocksIn(element)]
+}
+
+// The images of a paragraph are image blocks of their own, so its Original
+// leaves them out.
+function paragraphOf(unit: TranslationUnit, element: Element): ParagraphBlock {
+  if (unit.originalHtml === null) return { type: "paragraph", unit }
+  const template = element.ownerDocument.createElement("template")
+  template.innerHTML = unit.originalHtml
+  template.content.querySelectorAll("img").forEach((image) => image.remove())
+  return { type: "paragraph", unit: { ...unit, originalHtml: template.innerHTML } }
 }
 
 // Markdown cannot merge cells, so a cell spanning several positions keeps the

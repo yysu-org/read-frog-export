@@ -528,4 +528,17 @@ describe("structured page edge cases", () => {
       ].join("\n"),
     )
   })
+
+  it("includes an image inside a translated paragraph once", () => {
+    const markdown = exportBody(`<p><img src="/fox.jpg" alt="Fox"> A fox listens.${block("一隻狐狸在聆聽。")}</p>`)
+
+    expect(markdown).toBe(["![Fox](https://example.com/fox.jpg)", "", "> A fox listens.", "", "一隻狐狸在聆聽。", ""].join("\n"))
+  })
+
+  it("includes an image inside an untranslated paragraph once", () => {
+    const markdown = exportBody(`<p data-read-frog-paragraph=""><img src="/den.jpg" alt="Den"> The den.</p>`)
+
+    expect(markdown.split("![Den](https://example.com/den.jpg)")).toHaveLength(2)
+    expect(markdown).toContain("The den.")
+  })
 })
