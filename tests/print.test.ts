@@ -118,6 +118,24 @@ function printPageOf(blocks: PrintableDocument["blocks"]): Document {
   return printPage
 }
 
+describe("export summary on the print page", () => {
+  it("shows the summary above the header, on screen only", () => {
+    const { document } = exportPage(loadFixture("bilingual.html"), { layout: "original-quoted" }, SAVED)
+    const page = new JSDOM("<!doctype html><html><head></head><body></body></html>").window.document
+    renderPrintPage(page, JSON.parse(JSON.stringify(document)), "2 of 2 units translated.")
+
+    const summary = page.body.firstElementChild!
+    expect(summary.className).toBe("export-summary")
+    expect(summary.getAttribute("role")).toBe("status")
+    expect(summary.textContent).toBe("2 of 2 units translated.")
+    expect(summary.nextElementSibling!.tagName).toBe("HEADER")
+  })
+
+  it("shows no summary when none is given", () => {
+    expect(printPageFor("bilingual.html").querySelector(".export-summary")).toBeNull()
+  })
+})
+
 describe("print page from a Translation-only Mode page", () => {
   it("shows each Translation alone, with nothing in place of the missing Original", () => {
     const page = printPageOf([
