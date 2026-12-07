@@ -13,6 +13,7 @@ import {
   detachedCopy,
   type TranslationUnit,
 } from "./extraction"
+import type { ScopePredicate } from "./scope"
 
 export interface HeadingBlock {
   type: "heading"
@@ -83,7 +84,7 @@ const HEADING_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6"])
 export function buildDocument(
   root: Element,
   page: { title: string; source: string; saved: Date },
-  inScope: (element: Element) => boolean = () => true,
+  inScope: ScopePredicate = () => true,
 ): ExportDocument {
   const blocks = tidy(blocksIn(root, inScope))
   const top = topHeading(blocks)
@@ -103,11 +104,11 @@ export function buildDocument(
 
 // Open shadow roots are walked; iframes are not, since only their element is
 // part of this document.
-function blocksIn(container: ParentNode, inScope: (element: Element) => boolean): Block[] {
+function blocksIn(container: ParentNode, inScope: ScopePredicate): Block[] {
   return [...container.children].flatMap((child) => blocksOf(child, inScope))
 }
 
-function blocksOf(element: Element, inScope: (element: Element) => boolean): Block[] {
+function blocksOf(element: Element, inScope: ScopePredicate): Block[] {
   if (isReadFrogUi(element)) return []
   if (isWrapper(element)) return inScope(element) ? [paragraphOf(unitOfWrapper(element), element)] : []
   if (HEADING_TAGS.has(element.tagName)) {
@@ -166,7 +167,7 @@ function firstNonBlankText(nodes: Node[]): Node | null {
   return null
 }
 
-function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Block[] {
+function quoteBlocks(quote: Element, inScope: ScopePredicate): Block[] {
   if (isTranslationOnlyElement(quote)) {
     return [
       ...(inScope(quote) ? [{ type: "paragraph" as const, unit: unitOfTranslationOnlyElement(quote) }] : []),

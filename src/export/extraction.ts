@@ -9,6 +9,7 @@ import {
   TRANSLATION_ONLY_WRAPPER,
   TRANSLATION_WRAPPER,
 } from "../read-frog/selectors"
+import type { ScopePredicate } from "./scope"
 
 export type UnitState = "translated" | "pending" | "failed" | "untranslated"
 
@@ -33,7 +34,7 @@ export const UNIT_ROOT = `${TRANSLATION_WRAPPER}, ${TRANSLATION_ONLY_MARKER}, ${
 
 export function findTranslationUnits(
   root: ParentNode,
-  inScope: (element: Element) => boolean = () => true,
+  inScope: ScopePredicate = () => true,
 ): TranslationUnit[] {
   const units: TranslationUnit[] = []
   for (const element of elementsInPageOrder(root)) {
