@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  padding: 12px;
+  width: 260px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+button {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+#status:empty {
+  display: none;
+}

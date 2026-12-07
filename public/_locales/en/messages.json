@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Read Frog Exporter"
+  },
+  "extDescription": {
+    "message": "Export pages translated by Read Frog to Markdown"
+  },
+  "downloadMarkdown": {
+    "message": "Download Markdown"
+  },
+  "exportDownloaded": {
+    "message": "Downloaded. $COUNT$ translated passages.",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "exportFailed": {
+    "message": "The export failed. Reload the page and try again."
+  }
+}
