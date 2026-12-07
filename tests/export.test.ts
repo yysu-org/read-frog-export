@@ -228,3 +228,79 @@ describe("structured page", () => {
     expect(body(exportStructured().markdown)).not.toMatch(/\n\n\n/)
   })
 })
+
+describe("Layouts", () => {
+  it("Original Omitted renders each paragraph as its Translation only", () => {
+    const result = exportPage(loadFixture("bilingual.html"), { layout: "original-omitted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      ["敏捷的棕色狐狸跳過了懶狗。", "", "那隻狗一動也不動。", ""].join("\n"),
+    )
+  })
+
+  it("Original Folded renders each Translation followed by its Original in a collapsed quote callout", () => {
+    const result = exportPage(loadFixture("bilingual.html"), { layout: "original-folded" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      [
+        "敏捷的棕色狐狸跳過了懶狗。",
+        "",
+        "> [!quote]-",
+        "> The quick brown fox jumps over the lazy dog.",
+        "",
+        "那隻狗一動也不動。",
+        "",
+        "> [!quote]-",
+        "> The dog did not move at all.",
+        "",
+      ].join("\n"),
+    )
+  })
+
+  it("Original Omitted renders each table cell as its Translation only", () => {
+    const { markdown } = exportPage(
+      loadFixture("structured.html"),
+      { layout: "original-omitted" },
+      SAVED,
+    )
+
+    expect(markdown).toContain(
+      ["| 動物 | 聽覺 |", "| --- | --- |", "| 赤狐 | 非常敏銳 |", "| 狗 | 12 |", ""].join("\n"),
+    )
+  })
+
+  it("Original Folded renders each table cell as its Translation, a line break, then its Original", () => {
+    const { markdown } = exportPage(
+      loadFixture("structured.html"),
+      { layout: "original-folded" },
+      SAVED,
+    )
+
+    expect(markdown).toContain("| 赤狐<br>[Red fox](https://en.wikipedia.org/wiki/Red_fox) | 非常敏銳<br>Very sharp |\n")
+  })
+
+  it.each(["original-quoted", "original-omitted", "original-folded"] as const)(
+    "%s renders headings and list items as their Translation only",
+    (layout) => {
+      const { markdown } = exportPage(loadFixture("structured.html"), { layout }, SAVED)
+
+      expect(markdown).toContain(
+        ["## 步驟", "", "1. 聆聽動靜。", "2. 高高躍起。", "   - 鼻子先著地。", "   - 按住獵物。", ""].join("\n"),
+      )
+      expect(markdown.split("\n").filter((line) => line.startsWith("#"))).toEqual(["# 聽覺", "## 步驟", "# 比較"])
+      expect(markdown).not.toMatch(/Listen for movement|Steps|Hearing\n|Comparison/)
+    },
+  )
+
+  it("Original Folded folds the Original of a paragraph inside a block quote", () => {
+    const { markdown } = exportPage(
+      loadFixture("structured.html"),
+      { layout: "original-folded" },
+      SAVED,
+    )
+
+    expect(markdown).toContain(
+      ["\n> 狐狸知道很多事。", ">", "> > [!quote]-", "> > The fox knows many things.\n"].join("\n"),
+    )
+  })
+})
