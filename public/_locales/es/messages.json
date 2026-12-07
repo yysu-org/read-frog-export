@@ -104,6 +104,19 @@
   "printPageOpened": {
     "message": "Página de impresión abierta."
   },
+  "unitsTranslated": {
+    "message": "Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
   "commandExportPdf": {
     "message": "Exportar PDF"
   },

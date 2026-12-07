@@ -104,6 +104,19 @@
   "printPageOpened": {
     "message": "Đã mở trang in."
   },
+  "unitsTranslated": {
+    "message": "Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
+    "placeholders": {
+      "translated": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "6"
+      }
+    }
+  },
   "commandExportPdf": {
     "message": "Xuất PDF"
   },

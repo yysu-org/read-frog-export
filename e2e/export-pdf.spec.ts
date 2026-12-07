@@ -58,7 +58,7 @@ test("Export PDF opens the bilingual print page and the print dialog", async () 
   ])
 
   await expectPrintPage(printPage)
-  await expect(popup.getByRole("status")).toHaveText("Print page opened.")
+  await expect(popup.getByRole("status")).toHaveText("Print page opened. 18 of 18 units translated.")
 })
 
 test("the PDF command's pending action runs the PDF export when the popup opens", async () => {
@@ -75,7 +75,7 @@ test("the PDF command's pending action runs the PDF export when the popup opens"
   const { popup } = await openPopupBeside(page)
 
   await expectPrintPage(await printPageOpened)
-  await expect(popup.getByRole("status")).toHaveText("Print page opened.")
+  await expect(popup.getByRole("status")).toHaveText("Print page opened. 18 of 18 units translated.")
 })
 
 async function expectPrintPage(printPage: Page): Promise<void> {

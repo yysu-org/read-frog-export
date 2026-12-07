@@ -35,15 +35,6 @@ export function buildObsidianUri(options: ObsidianUriOptions): string {
   return `obsidian://new?vault=${encodeURIComponent(vault)}&${target}&clipboard=true`
 }
 
-export async function saveToObsidian(
-  result: Pick<ExportResult, "markdown" | "fileName">,
-  settings: Pick<ExportSettings, "vaultName" | "folderPath">,
-  deps: ObsidianDeps,
-): Promise<void> {
-  const uri = await copyNoteForObsidian(result, settings, deps)
-  await openObsidianUri(uri, deps)
-}
-
 // Writes the note to the clipboard and returns the URI that creates it.
 export async function copyNoteForObsidian(
   result: Pick<ExportResult, "markdown" | "fileName">,

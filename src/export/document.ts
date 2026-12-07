@@ -3,16 +3,17 @@ import {
   isBlock,
   isReadFrogUi,
   isTranslationOnlyElement,
-  isUntranslatedParagraph,
+  isUntranslatedUnit,
   isWrapper,
   normalizeText,
   originalNodes,
   unitOfTranslationOnlyElement,
-  unitOfUntranslatedParagraph,
+  unitOfUntranslatedElement,
   unitOfWrapper,
   detachedCopy,
   type TranslationUnit,
 } from "./extraction"
+import type { ScopePredicate } from "./scope"
 
 export interface HeadingBlock {
   type: "heading"
@@ -83,9 +84,9 @@ const HEADING_TAGS = new Set(["H1", "H2", "H3", "H4", "H5", "H6"])
 export function buildDocument(
   root: Element,
   page: { title: string; source: string; saved: Date },
-  inScope: (element: Element) => boolean = () => true,
+  inScope: ScopePredicate = () => true,
 ): ExportDocument {
-  const blocks = tidy(blocksIn(root, inScope))
+  const blocks = dropEmptyAndRepeatedBlocks(blocksIn(root, inScope))
   const top = topHeading(blocks)
   if (!top) return { ...page, originalTitle: null, blocks }
 
@@ -103,11 +104,11 @@ export function buildDocument(
 
 // Open shadow roots are walked; iframes are not, since only their element is
 // part of this document.
-function blocksIn(container: ParentNode, inScope: (element: Element) => boolean): Block[] {
+function blocksIn(container: ParentNode, inScope: ScopePredicate): Block[] {
   return [...container.children].flatMap((child) => blocksOf(child, inScope))
 }
 
-function blocksOf(element: Element, inScope: (element: Element) => boolean): Block[] {
+function blocksOf(element: Element, inScope: ScopePredicate): Block[] {
   if (isReadFrogUi(element)) return []
   if (isWrapper(element)) return inScope(element) ? [paragraphOf(unitOfWrapper(element), element)] : []
   if (HEADING_TAGS.has(element.tagName)) {
@@ -142,9 +143,9 @@ function blocksOf(element: Element, inScope: (element: Element) => boolean): Blo
       ...blocksIn(element, inScope),
     ]
   }
-  if (isUntranslatedParagraph(element)) {
+  if (isUntranslatedUnit(element)) {
     return [
-      ...(inScope(element) ? [paragraphOf(unitOfUntranslatedParagraph(element), element)] : []),
+      ...(inScope(element) ? [paragraphOf(unitOfUntranslatedElement(element), element)] : []),
       ...blocksIn(element, inScope),
     ]
   }
@@ -166,7 +167,7 @@ function firstNonBlankText(nodes: Node[]): Node | null {
   return null
 }
 
-function quoteBlocks(quote: Element, inScope: (element: Element) => boolean): Block[] {
+function quoteBlocks(quote: Element, inScope: ScopePredicate): Block[] {
   if (isTranslationOnlyElement(quote)) {
     return [
       ...(inScope(quote) ? [{ type: "paragraph" as const, unit: unitOfTranslationOnlyElement(quote) }] : []),
@@ -385,15 +386,17 @@ function combinedUnit(units: TranslationUnit[]): TranslationUnit {
   }
 }
 
-// Drops empty blocks and repeats of a block already seen.
-function tidy(blocks: Block[]): Block[] {
-  const seen = new Set<string>()
+// Drops empty blocks and repeats of the block just before, so a passage the
+// page repeats further on is kept.
+function dropEmptyAndRepeatedBlocks(blocks: Block[]): Block[] {
+  let previous: string | null = null
   return blocks
-    .map((block) => (block.type === "quote" ? { ...block, blocks: tidy(block.blocks) } : block))
+    .map((block) => (block.type === "quote" ? { ...block, blocks: dropEmptyAndRepeatedBlocks(block.blocks) } : block))
     .filter((block) => {
+      if (isEmpty(block)) return false
       const key = JSON.stringify(block)
-      if (isEmpty(block) || seen.has(key)) return false
-      seen.add(key)
+      if (key === previous) return false
+      previous = key
       return true
     })
 }

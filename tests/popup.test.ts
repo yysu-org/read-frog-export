@@ -37,7 +37,7 @@ async function statusAfterExport(summary: ExportSummary): Promise<string> {
   await initPopup(doc, {
     message: getMessage,
     exportMarkdown: async () => summary,
-    exportPdf: async () => {},
+    exportPdf: async () => ({ counts: { translated: 0, total: 0 }, originalUnavailable: false }),
     pendingActions: noPendingAction,
   })
   doc.querySelector<HTMLButtonElement>("#export-markdown")!.click()
