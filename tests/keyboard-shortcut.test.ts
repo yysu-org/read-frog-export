@@ -170,6 +170,7 @@ describe("popup pending action on load", () => {
         await initPopup(shortcutDoc, {
           message: getMessage,
           exportMarkdown: shortcutExport,
+          exportPdf: async () => {},
           pendingActions: store,
         })
       },
@@ -180,6 +181,7 @@ describe("popup pending action on load", () => {
     await initPopup(clickDoc, {
       message: getMessage,
       exportMarkdown: clickExport,
+      exportPdf: async () => {},
       pendingActions: createMemoryStore(),
     })
     clickDoc.querySelector<HTMLButtonElement>("#export-markdown")!.click()
@@ -208,6 +210,7 @@ describe("popup pending action on load", () => {
             exportMarkdown: async () => {
               throw new Error("No active tab")
             },
+            exportPdf: async () => {},
             pendingActions: store,
           })
         },
@@ -232,6 +235,7 @@ describe("popup pending action on load", () => {
         await initPopup(createPopupDocument(), {
           message: getMessage,
           exportMarkdown: firstExport,
+          exportPdf: async () => {},
           pendingActions: store,
         })
       },
@@ -242,6 +246,7 @@ describe("popup pending action on load", () => {
     await initPopup(secondDoc, {
       message: getMessage,
       exportMarkdown: secondExport,
+      exportPdf: async () => {},
       pendingActions: store,
     })
 

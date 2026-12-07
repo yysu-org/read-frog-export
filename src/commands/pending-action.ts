@@ -1,6 +1,7 @@
 export const MARKDOWN_EXPORT_COMMAND = "export-markdown" as const
+export const PDF_EXPORT_COMMAND = "export-pdf" as const
 
-export type PendingAction = typeof MARKDOWN_EXPORT_COMMAND
+export type PendingAction = typeof MARKDOWN_EXPORT_COMMAND | typeof PDF_EXPORT_COMMAND
 
 const PENDING_ACTION_KEY = "pendingAction"
 
@@ -22,7 +23,7 @@ export interface CommandDeps {
 }
 
 export function isPendingAction(value: unknown): value is PendingAction {
-  return value === MARKDOWN_EXPORT_COMMAND
+  return value === MARKDOWN_EXPORT_COMMAND || value === PDF_EXPORT_COMMAND
 }
 
 export function createSessionPendingActionStore(area: SessionStorageArea): PendingActionStore {
