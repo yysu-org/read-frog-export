@@ -30,9 +30,9 @@ export interface ListBlock {
   items: ListItem[]
 }
 
+// An item's text and nested lists, in page order.
 export interface ListItem {
-  unit: TranslationUnit
-  lists: ListBlock[]
+  blocks: (ParagraphBlock | ListBlock)[]
 }
 
 export interface QuoteBlock {
@@ -167,33 +167,66 @@ const LISTS = "ul, ol"
 function listOf(list: Element): ListBlock {
   const items = [...list.children]
     .filter((child) => child.tagName === "LI")
-    .map((item) => ({
-      unit: unitOfElement(item, LISTS),
-      lists: [...item.querySelectorAll(LISTS)]
-        .filter((nested) => nested.parentElement?.closest(LISTS) === list)
-        .map(listOf),
-    }))
-    .filter((item) => !isEmptyUnit(item.unit) || item.lists.length > 0)
+    .map(listItemOf)
+    .filter((item) => item.blocks.length > 0)
   return { type: "list", ordered: list.tagName === "OL", items }
+}
+
+function listItemOf(item: Element): ListItem {
+  if (isTranslationOnlyElement(item)) {
+    const nested = [...item.querySelectorAll(LISTS)].filter(
+      (list) => list.parentElement?.closest(LISTS) === item.parentElement,
+    )
+    const unit = unitOfTranslationOnlyElement(item, LISTS)
+    const text: ParagraphBlock[] = isEmptyUnit(unit) ? [] : [{ type: "paragraph", unit }]
+    return { blocks: [...text, ...nested.map(listOf)] }
+  }
+  const blocks: ListItem["blocks"] = []
+  let run: Node[] = []
+  const flush = () => {
+    const unit = unitOfNodes(item, run)
+    if (!isEmptyUnit(unit)) blocks.push({ type: "paragraph", unit })
+    run = []
+  }
+  const visit = (node: Node) => {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      const element = node as Element
+      if (element.matches(LISTS)) {
+        flush()
+        blocks.push(listOf(element))
+        return
+      }
+      if (!element.matches(UNITS) && element.querySelector(LISTS)) {
+        element.childNodes.forEach(visit)
+        return
+      }
+    }
+    run.push(node)
+  }
+  item.childNodes.forEach(visit)
+  flush()
+  return { blocks }
 }
 
 const UNITS = `${TRANSLATION_WRAPPER}, ${TRANSLATION_ONLY_MARKER}`
 
 // Every unit inside the element in page order, with the element's untranslated
-// text kept as Untranslated units in between. Descendants matching `excluded`
-// belong to other blocks and are left out.
-function unitOfElement(element: Element, excluded?: string): TranslationUnit {
-  if (isTranslationOnlyElement(element)) return unitOfTranslationOnlyElement(element, excluded)
-  const isOwn = (node: Element) => {
-    const other = excluded ? node.parentElement?.closest(excluded) : null
-    return (!other || !element.contains(other)) && !node.parentElement?.closest(UNITS)
-  }
+// text kept as Untranslated units in between.
+function unitOfElement(element: Element): TranslationUnit {
+  if (isTranslationOnlyElement(element)) return unitOfTranslationOnlyElement(element)
+  return unitOfNodes(element, [...element.childNodes])
+}
+
+// The same for some of the element's descendant nodes.
+function unitOfNodes(element: Element, nodes: Node[]): TranslationUnit {
+  const isOwn = (node: Element) =>
+    nodes.some((owner) => owner.contains(node)) && !node.parentElement?.closest(UNITS)
   const unitAt = new Map<Node, TranslationUnit>()
   const covered = new Set<Node>()
   for (const node of [...element.querySelectorAll<HTMLElement>(UNITS)].filter(isOwn)) {
-    const nodes = isWrapper(node) ? [...originalNodes(node), node] : [node]
-    unitAt.set(nodes[0]!, isWrapper(node) ? unitOfWrapper(node) : unitOfTranslationOnlyElement(node, excluded))
-    nodes.forEach((coveredNode) => covered.add(coveredNode))
+    const unitNodes = isWrapper(node) ? [...originalNodes(node), node] : [node]
+    unitAt.set(unitNodes[0]!, isWrapper(node) ? unitOfWrapper(node) : unitOfTranslationOnlyElement(node))
+    unitNodes.forEach((coveredNode) => covered.add(coveredNode))
   }
 
   // Units, and runs of adjacent sibling nodes holding untranslated text.
@@ -202,10 +235,7 @@ function unitOfElement(element: Element, excluded?: string): TranslationUnit {
     const unit = unitAt.get(node)
     if (unit) parts.push(unit)
     if (covered.has(node)) return
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      if (isReadFrogUi(node as Element)) return
-      if (excluded && (node as Element).matches(excluded)) return
-    }
+    if (node.nodeType === Node.ELEMENT_NODE && isReadFrogUi(node as Element)) return
     if ([...covered].some((coveredNode) => node.contains(coveredNode))) {
       node.childNodes.forEach(visit)
       return
@@ -214,18 +244,17 @@ function unitOfElement(element: Element, excluded?: string): TranslationUnit {
     if (Array.isArray(last) && last.at(-1) === node.previousSibling) last.push(node)
     else parts.push([node])
   }
-  element.childNodes.forEach(visit)
+  nodes.forEach(visit)
   const units = parts
-    .map((part) => (Array.isArray(part) ? untranslatedUnit(part, excluded) : part))
+    .map((part) => (Array.isArray(part) ? untranslatedUnit(part) : part))
     .filter((unit) => !isEmptyUnit(unit))
   if (units.length === 0) return { state: "untranslated", original: "", originalHtml: "", translation: null }
   return combinedUnit(units)
 }
 
-function untranslatedUnit(nodes: Node[], excluded?: string): TranslationUnit {
+function untranslatedUnit(nodes: Node[]): TranslationUnit {
   const container = nodes[0]!.ownerDocument!.createElement("div")
   container.append(...nodes.map((node) => detachedCopy(node)))
-  if (excluded) container.querySelectorAll(excluded).forEach((element) => element.remove())
   return {
     state: "untranslated",
     original: normalizeText(container.textContent ?? ""),

@@ -56,8 +56,11 @@ function renderBlock(page: Document, block: Block): Node {
 function renderList(page: Document, list: ListBlock): HTMLElement {
   const element = page.createElement(list.ordered ? "ol" : "ul")
   for (const item of list.items) {
-    const li = unitIn(page, "li", item.unit)
-    li.append(...item.lists.map((nested) => renderList(page, nested)))
+    const li = page.createElement("li")
+    for (const block of item.blocks) {
+      if (block.type === "list") li.append(renderList(page, block))
+      else li.append(...unitIn(page, "li", block.unit).childNodes)
+    }
     element.append(li)
   }
   return element

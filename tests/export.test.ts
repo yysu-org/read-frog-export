@@ -507,4 +507,25 @@ describe("structured page edge cases", () => {
 
     expect(markdown).toBe(["1. Listen.", "", "   Wait for the sound.", "2. Jump.", ""].join("\n"))
   })
+
+  it("keeps text after a nested list after that list", () => {
+    const markdown = exportBody(`
+      <ol><li>Jump.<ul><li>Nose first.</li></ul>Then pin.</li></ol>
+      <ul><li>Jump.${inline("跳。")}<ul><li>Nose first.${inline("鼻子先著地。")}</li></ul>Then pin.${inline("然後按住。")}</li></ul>`)
+
+    expect(markdown).toBe(
+      [
+        "1. Jump.",
+        "   - Nose first.",
+        "",
+        "   Then pin.",
+        "",
+        "- 跳。",
+        "  - 鼻子先著地。",
+        "",
+        "  然後按住。",
+        "",
+      ].join("\n"),
+    )
+  })
 })
