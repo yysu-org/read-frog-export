@@ -116,7 +116,8 @@ function blocksOf(element: Element): Block[] {
   if (element.tagName === "TABLE") return [{ type: "table", rows: tableRows(element as HTMLTableElement) }]
   if (element.tagName === "IMG") {
     const image = element as HTMLImageElement
-    return [{ type: "image", src: image.src, alt: image.alt }]
+    // The source the browser picked from srcset or <picture>, when it has picked one.
+    return [{ type: "image", src: image.currentSrc || image.src, alt: image.alt }]
   }
   if (isTranslationOnlyElement(element)) {
     return [{ type: "paragraph", unit: unitOfTranslationOnlyElement(element) }, ...blocksIn(element)]

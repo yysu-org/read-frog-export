@@ -549,4 +549,31 @@ describe("structured page edge cases", () => {
 
     expect(markdown).toBe(["> A fox _knows_ many things.", "", "> 刺蝟只知道一件大事。", ""].join("\n"))
   })
+
+  it("includes a responsive image by the source the browser displays", () => {
+    const page = new JSDOM(
+      `<!doctype html><title>Fox</title><body>
+        <img src="/fox-small.jpg" srcset="/fox-large.jpg 2x" alt="Fox">
+        <picture><source srcset="/den.webp"><img alt="Den"></picture>
+        <img src="/tail.jpg" alt="Tail">
+      </body>`,
+      { url: "https://example.com/notes/fox" },
+    ).window.document
+    const [fox, den] = page.querySelectorAll("img")
+    Object.defineProperty(fox, "currentSrc", { value: "https://example.com/fox-large.jpg" })
+    Object.defineProperty(den, "currentSrc", { value: "https://example.com/den.webp" })
+
+    const markdown = body(exportPage(page, { layout: "original-quoted" }, SAVED).markdown)
+
+    expect(markdown).toBe(
+      [
+        "![Fox](https://example.com/fox-large.jpg)",
+        "",
+        "![Den](https://example.com/den.webp)",
+        "",
+        "![Tail](https://example.com/tail.jpg)",
+        "",
+      ].join("\n"),
+    )
+  })
 })
