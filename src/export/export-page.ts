@@ -1,4 +1,4 @@
-import { buildDocument } from "./document"
+import { buildDocument, type ExportDocument } from "./document"
 import { findTranslationUnits } from "./extraction"
 import { markdownFileName, renderMarkdown } from "./markdown"
 import { selectScope } from "./scope"
@@ -8,6 +8,9 @@ export interface ExportResult {
   markdown: string
   fileName: string
   counts: { translated: number; total: number }
+  document: ExportDocument
+  // Read Frog's Translation-only Mode replaced the Original on the page.
+  originalUnavailable: boolean
 }
 
 export function exportPage(
@@ -22,8 +25,10 @@ export function exportPage(
     markdown: renderMarkdown(exportDocument, settings.layout),
     fileName: markdownFileName(exportDocument),
     counts: {
-      translated: units.filter((unit) => unit.translation !== null).length,
+      translated: units.filter((unit) => unit.state === "translated").length,
       total: units.length,
     },
+    document: exportDocument,
+    originalUnavailable: units.some((unit) => unit.state === "translated" && unit.original === null),
   }
 }
