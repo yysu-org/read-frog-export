@@ -207,9 +207,14 @@ const MAX_TABLE_COLUMNS = 1000
 // first one and leaves the others empty, keeping every column aligned.
 function tableRows(table: HTMLTableElement): TranslationUnit[][] {
   const grid: TranslationUnit[][] = []
-  ;[...table.rows].forEach((row, rowIndex) => {
-    const group = row.parentElement as HTMLTableSectionElement | HTMLTableElement
-    const rowsLeftInGroup = [...group.children].filter((child) => child.tagName === "TR").length - row.sectionRowIndex
+  const rows = [...table.rows]
+  const rowsLeft = new Map<HTMLTableRowElement, number>()
+  for (const group of new Set(rows.map((row) => row.parentElement))) {
+    const groupRows = rows.filter((row) => row.parentElement === group)
+    groupRows.forEach((row, index) => rowsLeft.set(row, groupRows.length - index))
+  }
+  rows.forEach((row, rowIndex) => {
+    const rowsLeftInGroup = rowsLeft.get(row)!
     let column = 0
     for (const cell of row.cells) {
       while (grid[rowIndex]?.[column]) column++

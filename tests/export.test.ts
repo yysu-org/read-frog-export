@@ -522,6 +522,40 @@ describe("structured page edge cases", () => {
     expect(markdown.match(/fox\.png/g)).toHaveLength(1)
   })
 
+  it("keeps every row of a table whose rows were appended directly after its header section", () => {
+    const page = new JSDOM(`<!doctype html><title>Fox</title><body><table><thead><tr><th>A</th></tr></thead></table></body>`, {
+      url: "https://example.com/notes/fox",
+    }).window.document
+    const table = page.querySelector("table")!
+    for (const text of ["b", "c"]) {
+      const row = page.createElement("tr")
+      row.innerHTML = `<td>${text}</td>`
+      table.append(row)
+    }
+
+    const markdown = body(exportPage(page, { layout: "original-quoted" }, SAVED).markdown)
+
+    expect(markdown).toBe(["| A |", "| --- |", "| b |", "| c |", ""].join("\n"))
+  })
+
+  it("keeps a quote's image after the text that introduces it", () => {
+    const markdown = exportBody(
+      `<blockquote>See the fox below.${inline("看下面的狐狸。")}<img src="https://example.com/fox.png" alt="fox"></blockquote>`,
+    )
+
+    expect(markdown.indexOf("看下面的狐狸。")).toBeGreaterThan(-1)
+    expect(markdown.indexOf("看下面的狐狸。")).toBeLessThan(markdown.indexOf("fox.png"))
+  })
+
+  it("keeps the link of a linked image", () => {
+    const markdown = exportBody(`
+      <p><a href="/big.png"><img src="/fox.png" alt="fox"></a></p>
+      <blockquote>A fox ${inline("一隻狐狸")}<a href="/big2.png"><img src="/fox2.png" alt="fox2"></a></blockquote>`)
+
+    expect(markdown).toContain("[![fox](https://example.com/fox.png)](https://example.com/big.png)")
+    expect(markdown).toContain("[![fox2](https://example.com/fox2.png)](https://example.com/big2.png)")
+  })
+
   it("keeps the untranslated text of a partially translated list item, heading or table cell", () => {
     const markdown = exportBody(`
       <h1>Fox</h1>
