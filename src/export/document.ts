@@ -3,12 +3,12 @@ import {
   isBlock,
   isReadFrogUi,
   isTranslationOnlyElement,
-  isUntranslatedParagraph,
+  isUntranslatedUnit,
   isWrapper,
   normalizeText,
   originalNodes,
   unitOfTranslationOnlyElement,
-  unitOfUntranslatedParagraph,
+  unitOfUntranslatedElement,
   unitOfWrapper,
   detachedCopy,
   type TranslationUnit,
@@ -86,7 +86,7 @@ export function buildDocument(
   page: { title: string; source: string; saved: Date },
   inScope: ScopePredicate = () => true,
 ): ExportDocument {
-  const blocks = tidy(blocksIn(root, inScope))
+  const blocks = dropEmptyAndRepeatedBlocks(blocksIn(root, inScope))
   const top = topHeading(blocks)
   if (!top) return { ...page, originalTitle: null, blocks }
 
@@ -143,9 +143,9 @@ function blocksOf(element: Element, inScope: ScopePredicate): Block[] {
       ...blocksIn(element, inScope),
     ]
   }
-  if (isUntranslatedParagraph(element)) {
+  if (isUntranslatedUnit(element)) {
     return [
-      ...(inScope(element) ? [paragraphOf(unitOfUntranslatedParagraph(element), element)] : []),
+      ...(inScope(element) ? [paragraphOf(unitOfUntranslatedElement(element), element)] : []),
       ...blocksIn(element, inScope),
     ]
   }
@@ -388,10 +388,10 @@ function combinedUnit(units: TranslationUnit[]): TranslationUnit {
 
 // Drops empty blocks and repeats of the block just before, so a passage the
 // page repeats further on is kept.
-function tidy(blocks: Block[]): Block[] {
+function dropEmptyAndRepeatedBlocks(blocks: Block[]): Block[] {
   let previous: string | null = null
   return blocks
-    .map((block) => (block.type === "quote" ? { ...block, blocks: tidy(block.blocks) } : block))
+    .map((block) => (block.type === "quote" ? { ...block, blocks: dropEmptyAndRepeatedBlocks(block.blocks) } : block))
     .filter((block) => {
       if (isEmpty(block)) return false
       const key = JSON.stringify(block)

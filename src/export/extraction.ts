@@ -41,7 +41,7 @@ export function findTranslationUnits(
     if (!inScope(element)) continue
     if (isWrapper(element)) units.push(unitOfWrapper(element))
     else if (isTranslationOnlyElement(element)) units.push(unitOfTranslationOnlyElement(element))
-    else if (isUntranslatedParagraph(element)) units.push(unitOfUntranslatedParagraph(element))
+    else if (isUntranslatedUnit(element)) units.push(unitOfUntranslatedElement(element))
   }
   return units
 }
@@ -99,9 +99,9 @@ export function unitOfTranslationOnlyElement(element: Element, excluded?: string
   return { state: "translated", original: null, originalHtml: null, translation: text(ownContent(element, excluded)) }
 }
 
-// A paragraph Read Frog chose to translate that has neither a wrapper nor the
-// Translation-only marker.
-export function isUntranslatedParagraph(element: Element): boolean {
+// An element Read Frog marked as a Translation Unit that has neither a wrapper
+// nor the Translation-only marker.
+export function isUntranslatedUnit(element: Element): boolean {
   if (!element.matches(PARAGRAPH) || element.matches(TRANSLATION_ONLY_MARKER)) return false
   if (element.closest(TRANSLATION_WRAPPER)) return false
   return ![...element.querySelectorAll(TRANSLATION_WRAPPER)].some(
@@ -109,7 +109,7 @@ export function isUntranslatedParagraph(element: Element): boolean {
   )
 }
 
-export function unitOfUntranslatedParagraph(element: Element, excluded?: string): TranslationUnit {
+export function unitOfUntranslatedElement(element: Element, excluded?: string): TranslationUnit {
   const content = ownContent(element, excluded)
   return { state: "untranslated", original: text(content), originalHtml: content.innerHTML, translation: null }
 }
