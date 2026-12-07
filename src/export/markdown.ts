@@ -6,7 +6,8 @@ export function renderMarkdown(document: ExportDocument): string {
 
 function renderBlock(block: Block): string {
   const { original, translation } = block.unit
-  if (translation === null) return original
+  if (translation === null) return original ?? ""
+  if (original === null) return translation
   return `${quote(original)}\n\n${translation}`
 }
 
