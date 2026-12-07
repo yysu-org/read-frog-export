@@ -40,12 +40,26 @@ export async function saveToObsidian(
   settings: Pick<ExportSettings, "vaultName" | "folderPath">,
   deps: ObsidianDeps,
 ): Promise<void> {
+  const uri = await copyNoteForObsidian(result, settings, deps)
+  await openObsidianUri(uri, deps)
+}
+
+// Writes the note to the clipboard and returns the URI that creates it.
+export async function copyNoteForObsidian(
+  result: Pick<ExportResult, "markdown" | "fileName">,
+  settings: Pick<ExportSettings, "vaultName" | "folderPath">,
+  deps: Pick<ObsidianDeps, "writeClipboard">,
+): Promise<string> {
   const uri = buildObsidianUri({
     vaultName: settings.vaultName,
     folderPath: settings.folderPath,
     fileName: result.fileName,
   })
   await deps.writeClipboard(result.markdown)
+  return uri
+}
+
+export async function openObsidianUri(uri: string, deps: Pick<ObsidianDeps, "openUri">): Promise<void> {
   try {
     await deps.openUri(uri)
   } catch (error) {

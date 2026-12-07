@@ -134,6 +134,58 @@ test("Save to Obsidian copies Markdown to the clipboard and opens the Obsidian U
   await expect(popupAfterClear.getByRole("button", { name: "Download Markdown" })).toBeVisible()
 })
 
+test("a shortcut-started Save to Obsidian copies the note and offers an Open in Obsidian button", async () => {
+  const settings = await context.newPage()
+  await settings.goto(`chrome-extension://${extId}/options.html`)
+  await settings.getByLabel("Obsidian vault name").fill("My Vault")
+  await settings.getByLabel("Folder in the vault").fill("")
+  await settings.getByLabel("Folder in the vault").blur()
+  await expect(settings.getByRole("status")).toHaveText("Settings saved.")
+  await settings.close()
+
+  const { port } = server.address() as AddressInfo
+  const page = await context.newPage()
+  await page.goto(`http://localhost:${port}/fox-and-dog`)
+
+  // Queue the pending action the way the keyboard command does, then open the
+  // popup without any click, so it has no user activation.
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"))
+  await worker.evaluate(async () => {
+    const { chrome } = globalThis as unknown as {
+      chrome: { storage: { session: { set(items: Record<string, unknown>): Promise<void> } } }
+    }
+    await chrome.storage.session.set({ pendingAction: "export-markdown" })
+  })
+  const urisBefore = readProtocolUris().length
+  const popup = await context.newPage()
+  await page.bringToFront()
+  await popup.goto(`chrome-extension://${extId}/popup.html`)
+
+  await expect(popup.getByRole("status")).toHaveText(
+    "Your clipboard now holds the note. Click Open in Obsidian to create it. 2 of 2 units translated.",
+  )
+  const openButton = popup.getByRole("button", { name: "Open in Obsidian" })
+  await expect(openButton).toBeVisible()
+  expect(readProtocolUris()).toHaveLength(urisBefore)
+
+  await context.grantPermissions(["clipboard-read"], { origin: `http://localhost:${port}` })
+  await page.bringToFront()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('title: "狐狸與狗"')
+
+  await openButton.click()
+  await expect
+    .poll(() => readProtocolUris().slice(urisBefore))
+    .toEqual([
+      expect.stringMatching(
+        /^obsidian:\/\/new\?vault=My%20Vault&name=\d{4}-\d{2}-\d{2}%20%E7%8B%90%E7%8B%B8%E8%88%87%E7%8B%97&clipboard=true$/,
+      ),
+    ])
+  await expect(popup.getByRole("status")).toHaveText(
+    "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
+  )
+  await expect(openButton).toBeHidden()
+})
+
 function readProtocolUris(): string[] {
   if (!existsSync(protocolLog)) return []
   return readFileSync(protocolLog, "utf8")
