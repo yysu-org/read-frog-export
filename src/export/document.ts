@@ -207,9 +207,9 @@ function tableRows(table: HTMLTableElement): TranslationUnit[][] {
       column += colSpan
     }
   })
-  return grid
-    .slice(0, table.rows.length)
-    .map((row) => Array.from(row ?? [], (cell) => cell ?? emptyUnit()))
+  return Array.from({ length: table.rows.length }, (_, rowIndex) =>
+    Array.from(grid[rowIndex] ?? [], (cell) => cell ?? emptyUnit()),
+  ).filter((row) => row.length > 0)
 }
 
 function emptyUnit(): TranslationUnit {
