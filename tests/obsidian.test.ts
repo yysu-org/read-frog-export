@@ -154,8 +154,12 @@ function createPopupDocument(): Document {
   return new JSDOM(popupHtml).window.document
 }
 
-function getMessage(key: string): string {
-  return enMessages[key]?.message ?? ""
+const SUMMARY = { counts: { translated: 2, total: 2 }, originalUnavailable: false }
+
+function getMessage(key: string, substitutions: string[] = []): string {
+  return (enMessages[key]?.message ?? "")
+    .replace("$TRANSLATED$", substitutions[0] ?? "")
+    .replace("$TOTAL$", substitutions[1] ?? "")
 }
 
 const emptyPendingActions: PendingActionStore = {
@@ -172,7 +176,8 @@ describe("popup Obsidian destination", () => {
     await initPopup(obsidianDoc, {
       message: getMessage,
       loadDestination: async () => "obsidian",
-      exportMarkdown: async () => {},
+      exportMarkdown: async () => SUMMARY,
+      exportPdf: async () => {},
       pendingActions: emptyPendingActions,
     })
     expect(obsidianDoc.querySelector("#export-markdown")!.textContent).toBe("Save to Obsidian")
@@ -181,7 +186,8 @@ describe("popup Obsidian destination", () => {
     await initPopup(downloadDoc, {
       message: getMessage,
       loadDestination: async () => "download",
-      exportMarkdown: async () => {},
+      exportMarkdown: async () => SUMMARY,
+      exportPdf: async () => {},
       pendingActions: emptyPendingActions,
     })
     expect(downloadDoc.querySelector("#export-markdown")!.textContent).toBe("Download Markdown")
@@ -192,7 +198,8 @@ describe("popup Obsidian destination", () => {
     await initPopup(doc, {
       message: getMessage,
       loadDestination: async () => "obsidian",
-      exportMarkdown: async () => {},
+      exportMarkdown: async () => SUMMARY,
+      exportPdf: async () => {},
       pendingActions: emptyPendingActions,
     })
 
@@ -200,7 +207,7 @@ describe("popup Obsidian destination", () => {
 
     await vi.waitFor(() => {
       expect(doc.querySelector("#status")!.textContent).toBe(
-        "Opened Obsidian. Your clipboard now holds the note.",
+        "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
       )
     })
   })
@@ -216,6 +223,7 @@ describe("popup Obsidian destination", () => {
         exportMarkdown: async () => {
           throw new ObsidianOpenError(new Error("No handler"))
         },
+        exportPdf: async () => {},
         pendingActions: emptyPendingActions,
       })
 

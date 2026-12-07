@@ -8,7 +8,22 @@ const SAVED = new Date(2026, 11, 7, 9, 30)
 
 function loadFixture(name: string, url = "https://example.com/fox-and-dog"): Document {
   const html = readFileSync(join(import.meta.dirname, "fixtures", name), "utf8")
-  return new JSDOM(html, { url }).window.document
+  const page = new JSDOM(html, { url }).window.document
+  attachDeclarativeShadowRoots(page)
+  return page
+}
+
+// jsdom does not parse declarative shadow DOM, which the fixtures use so that
+// Chrome renders them as real shadow roots in the end-to-end test.
+function attachDeclarativeShadowRoots(root: ParentNode): void {
+  for (const template of root.querySelectorAll<HTMLTemplateElement>("template[shadowrootmode]")) {
+    const shadowRoot = template.parentElement!.attachShadow({
+      mode: template.getAttribute("shadowrootmode") as ShadowRootMode,
+    })
+    shadowRoot.append(template.content)
+    template.remove()
+    attachDeclarativeShadowRoots(shadowRoot)
+  }
 }
 
 function body(markdown: string): string {
@@ -125,6 +140,138 @@ describe("file name", () => {
 
     expect(Array.from(name)).toHaveLength(120)
     expect(name.startsWith("2026-12-07 狐狐")).toBe(true)
+  })
+})
+
+describe("Translation-only Mode export", () => {
+  it("exports the Translations of the in-place form on their own", () => {
+    const result = exportPage(loadFixture("translation-only.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      ["敏捷的棕色狐狸跳過了懶狗。", "", "那隻狗 一動也不動。", ""].join("\n"),
+    )
+  })
+
+  it("exports the fallback form, a wrapper holding translated markup, as Translated with no Original", () => {
+    const result = exportPage(
+      loadFixture("translation-only-fallback.html"),
+      { layout: "original-quoted" },
+      SAVED,
+    )
+
+    expect(body(result.markdown)).toBe("敏捷的棕色狐狸跳過了懶狗。\n")
+    expect(result.counts).toEqual({ translated: 1, total: 1 })
+  })
+})
+
+describe("a page that switched Translation Mode partway through", () => {
+  it("exports Bilingual Mode and Translation-only Mode units in page order", () => {
+    const result = exportPage(loadFixture("mixed-modes.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      [
+        "> The quick brown fox jumps over the lazy dog.",
+        "",
+        "敏捷的棕色狐狸跳過了懶狗。",
+        "",
+        "那隻狗一動也不動。",
+        "",
+        "狐狸跑走了。",
+        "",
+      ].join("\n"),
+    )
+    expect(result.counts).toEqual({ translated: 3, total: 3 })
+  })
+})
+
+describe("unit states", () => {
+  it("exports Pending, Failed and Untranslated units as their Original", () => {
+    const result = exportPage(loadFixture("unit-states.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      [
+        "> The quick brown fox jumps over the lazy dog.",
+        "",
+        "敏捷的棕色狐狸跳過了懶狗。",
+        "",
+        "A paragraph still being translated.",
+        "",
+        "A paragraph whose translation failed.",
+        "",
+        "A paragraph Read Frog left _alone_.",
+        "",
+        "A Translation-only paragraph still being translated.",
+        "",
+        "A Translation-only paragraph whose translation failed.",
+        "",
+      ].join("\n"),
+    )
+  })
+
+  it("counts only the Translated units as translated", () => {
+    const result = exportPage(loadFixture("unit-states.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(result.counts).toEqual({ translated: 1, total: 6 })
+  })
+})
+
+describe("shadow roots and iframes", () => {
+  it("includes units inside open shadow roots and leaves iframes out", () => {
+    const result = exportPage(loadFixture("shadow-root.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      [
+        "> Text in the page.",
+        "",
+        "頁面裡的文字。",
+        "",
+        "> Text inside a shadow root.",
+        "",
+        "影子根裡的文字。",
+        "",
+        "> Closing text.",
+        "",
+        "結尾的文字。",
+        "",
+      ].join("\n"),
+    )
+  })
+})
+
+describe("Read Frog's own interface", () => {
+  it("never appears in the export: UI hosts, spinners and error widgets are left out", () => {
+    const result = exportPage(loadFixture("read-frog-ui.html"), { layout: "original-quoted" }, SAVED)
+
+    expect(body(result.markdown)).toBe(
+      [
+        "> The quick brown fox jumps over the lazy dog.",
+        "",
+        "敏捷的棕色狐狸跳過了懶狗。",
+        "",
+        "The dog did not move.",
+        "",
+        "狐狸跑走了。",
+        "",
+      ].join("\n"),
+    )
+    expect(result.counts).toEqual({ translated: 2, total: 3 })
+  })
+})
+
+describe("Original availability", () => {
+  function originalUnavailable(fixture: string): boolean {
+    return exportPage(loadFixture(fixture), { layout: "original-quoted" }, SAVED).originalUnavailable
+  }
+
+  it("is reported unavailable on a Translation-only page", () => {
+    expect(originalUnavailable("translation-only.html")).toBe(true)
+    expect(originalUnavailable("translation-only-fallback.html")).toBe(true)
+    expect(originalUnavailable("mixed-modes.html")).toBe(true)
+  })
+
+  it("is reported available on a Bilingual Mode page", () => {
+    expect(originalUnavailable("bilingual.html")).toBe(false)
+    expect(originalUnavailable("unit-states.html")).toBe(false)
   })
 })
 
@@ -301,6 +448,132 @@ describe("Layouts", () => {
 
     expect(markdown).toContain(
       ["\n> 狐狸知道很多事。", ">", "> > [!quote]-", "> > The fox knows many things.\n"].join("\n"),
+    )
+  })
+})
+
+describe("structured page edge cases", () => {
+  const inline = (translation: string) =>
+    `<span class="notranslate read-frog-translated-content-wrapper"><span>&nbsp;&nbsp;</span><span class="notranslate read-frog-translated-inline-content">${translation}</span></span>`
+  const block = (translation: string) =>
+    `<span class="notranslate read-frog-translated-content-wrapper"><br><span class="notranslate read-frog-translated-block-content">${translation}</span></span>`
+
+  function exportBody(html: string, url = "https://example.com/notes/fox") {
+    const page = new JSDOM(`<!doctype html><title>Fox</title><body>${html}</body>`, { url }).window.document
+    return body(exportPage(page, { layout: "original-quoted" }, SAVED).markdown)
+  }
+
+  it("keeps table columns aligned when cells span several columns or rows", () => {
+    const markdown = exportBody(`
+      <table>
+        <tr><th>A</th><th>B</th><th>C</th></tr>
+        <tr><td colspan="2">x</td><td>y</td></tr>
+        <tr><td rowspan="2">p</td><td>q</td><td>r</td></tr>
+        <tr><td>s</td><td>t</td></tr>
+      </table>`)
+
+    expect(markdown).toBe(
+      ["| A | B | C |", "| --- | --- | --- |", "| x |  | y |", "| p | q | r |", "|  | s | t |", ""].join("\n"),
+    )
+  })
+
+  it("keeps the untranslated text of a partially translated list item, heading or table cell", () => {
+    const markdown = exportBody(`
+      <h1>Fox</h1>
+      <h2><span>Hearing${inline("聽覺")}</span> <span>and smell</span></h2>
+      <ul><li><p>Listen first.${block("先聆聽。")}</p><p>Then wait.</p></li></ul>
+      <table>
+        <tr><th>Animal</th></tr>
+        <tr><td><p>Red fox${inline("赤狐")}</p><p>Vulpes vulpes</p></td></tr>
+      </table>`)
+
+    expect(markdown).toContain("# 聽覺 and smell\n")
+    expect(markdown).toContain("\n- 先聆聽。 Then wait.\n")
+    expect(markdown).toContain("\n| 赤狐 Vulpes vulpes<br>Red fox Vulpes vulpes |\n")
+  })
+
+  it("resolves relative links against the page address", () => {
+    const markdown = exportBody(`
+      <p>See <a href="ears">the ears</a>.${block("看耳朵。")}</p>
+      <ul><li><a href="/tail#tip">The tail</a> is long.</li></ul>`)
+
+    expect(markdown).toContain("> See [the ears](https://example.com/notes/ears).\n")
+    expect(markdown).toContain("\n- [The tail](https://example.com/tail#tip) is long.\n")
+  })
+
+  it("keeps every paragraph of an untranslated list item inside the item", () => {
+    const markdown = exportBody(`
+      <ol><li><p>Listen.</p><p>Wait for the sound.</p></li><li><p>Jump.</p></li></ol>`)
+
+    expect(markdown).toBe(["1. Listen.", "", "   Wait for the sound.", "2. Jump.", ""].join("\n"))
+  })
+
+  it("keeps text after a nested list after that list", () => {
+    const markdown = exportBody(`
+      <ol><li>Jump.<ul><li>Nose first.</li></ul>Then pin.</li></ol>
+      <ul><li>Jump.${inline("跳。")}<ul><li>Nose first.${inline("鼻子先著地。")}</li></ul>Then pin.${inline("然後按住。")}</li></ul>`)
+
+    expect(markdown).toBe(
+      [
+        "1. Jump.",
+        "   - Nose first.",
+        "",
+        "   Then pin.",
+        "",
+        "- 跳。",
+        "  - 鼻子先著地。",
+        "",
+        "  然後按住。",
+        "",
+      ].join("\n"),
+    )
+  })
+
+  it("includes an image inside a translated paragraph once", () => {
+    const markdown = exportBody(`<p><img src="/fox.jpg" alt="Fox"> A fox listens.${block("一隻狐狸在聆聽。")}</p>`)
+
+    expect(markdown).toBe(["![Fox](https://example.com/fox.jpg)", "", "> A fox listens.", "", "一隻狐狸在聆聽。", ""].join("\n"))
+  })
+
+  it("includes an image inside an untranslated paragraph once", () => {
+    const markdown = exportBody(`<p data-read-frog-paragraph=""><img src="/den.jpg" alt="Den"> The den.</p>`)
+
+    expect(markdown.split("![Den](https://example.com/den.jpg)")).toHaveLength(2)
+    expect(markdown).toContain("The den.")
+  })
+
+  it("keeps a block quote whose text sits directly inside it", () => {
+    const markdown = exportBody(`
+      <blockquote>A fox <em>knows</em> many things.</blockquote>
+      <blockquote data-read-frog-translation-only="">刺蝟只知道一件大事。</blockquote>`)
+
+    expect(markdown).toBe(["> A fox _knows_ many things.", "", "> 刺蝟只知道一件大事。", ""].join("\n"))
+  })
+
+  it("includes a responsive image by the source the browser displays", () => {
+    const page = new JSDOM(
+      `<!doctype html><title>Fox</title><body>
+        <img src="/fox-small.jpg" srcset="/fox-large.jpg 2x" alt="Fox">
+        <picture><source srcset="/den.webp"><img alt="Den"></picture>
+        <img src="/tail.jpg" alt="Tail">
+      </body>`,
+      { url: "https://example.com/notes/fox" },
+    ).window.document
+    const [fox, den] = page.querySelectorAll("img")
+    Object.defineProperty(fox, "currentSrc", { value: "https://example.com/fox-large.jpg" })
+    Object.defineProperty(den, "currentSrc", { value: "https://example.com/den.webp" })
+
+    const markdown = body(exportPage(page, { layout: "original-quoted" }, SAVED).markdown)
+
+    expect(markdown).toBe(
+      [
+        "![Fox](https://example.com/fox-large.jpg)",
+        "",
+        "![Den](https://example.com/den.webp)",
+        "",
+        "![Tail](https://example.com/tail.jpg)",
+        "",
+      ].join("\n"),
     )
   })
 })

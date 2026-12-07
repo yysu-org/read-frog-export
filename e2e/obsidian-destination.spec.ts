@@ -92,7 +92,7 @@ test("Save to Obsidian copies Markdown to the clipboard and opens the Obsidian U
   await popup.getByRole("button", { name: "Save to Obsidian" }).click()
 
   await expect(popup.getByRole("status")).toHaveText(
-    "Opened Obsidian. Your clipboard now holds the note.",
+    "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
   )
 
   await expect

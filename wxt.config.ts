@@ -1,5 +1,5 @@
 import { defineConfig } from "wxt"
-import { MARKDOWN_EXPORT_COMMAND } from "./src/commands/pending-action"
+import { MARKDOWN_EXPORT_COMMAND, PDF_EXPORT_COMMAND } from "./src/commands/pending-action"
 
 export default defineConfig({
   srcDir: "src",
@@ -15,6 +15,10 @@ export default defineConfig({
           default: "Alt+Shift+E",
         },
         description: "__MSG_commandExportMarkdown__",
+      },
+      // No default shortcut: users assign their own.
+      [PDF_EXPORT_COMMAND]: {
+        description: "__MSG_commandExportPdf__",
       },
     },
     // The e2e build alone can reach the localhost fixture page: Playwright cannot

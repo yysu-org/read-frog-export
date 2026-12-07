@@ -2,11 +2,12 @@ import { browser } from "wxt/browser"
 import { createSessionPendingActionStore } from "../../commands/pending-action"
 import { hasObsidianVault, saveToObsidian } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
+import { PRINT_DOCUMENT_KEY, type PrintableDocument } from "../../export/print"
 import { loadSettings } from "../../export/settings"
 import { initPopup } from "../../popup/controller"
 
-const message = (key: string) =>
-  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0])
+const message = (key: string, substitutions?: string[]) =>
+  browser.i18n.getMessage(key as Parameters<typeof browser.i18n.getMessage>[0], substitutions)
 
 void initPopup(document, {
   message,
@@ -22,6 +23,11 @@ void initPopup(document, {
     } else {
       await download(result)
     }
+    return result
+  },
+  exportPdf: async () => {
+    const { document } = await exportActiveTab()
+    await openPrintPage(document)
   },
   pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
@@ -69,4 +75,12 @@ function openUri(uri: string): void {
   document.body.appendChild(link)
   link.click()
   link.remove()
+}
+
+// The print page reads the Document from session storage, which holds only
+// what survives JSON.
+async function openPrintPage({ title, originalTitle, source, blocks }: PrintableDocument): Promise<void> {
+  const printable: PrintableDocument = { title, originalTitle, source, blocks }
+  await browser.storage.session.set({ [PRINT_DOCUMENT_KEY]: printable })
+  await browser.tabs.create({ url: browser.runtime.getURL("/print.html") })
 }

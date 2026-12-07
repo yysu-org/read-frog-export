@@ -5,6 +5,7 @@ import type {
   ExportDocument,
   ImageBlock,
   ListBlock,
+  ListItem,
   TableBlock,
 } from "./document"
 import type { TranslationUnit } from "./extraction"
@@ -30,7 +31,7 @@ function renderBlock(block: Block, layout: Layout): string {
   const original = originalMarkdown(block.unit)
   if (block.unit.translation === null) return original
   const translation = translationMarkdown(block.unit.translation)
-  if (layout === "original-omitted") return translation
+  if (layout === "original-omitted" || block.unit.originalHtml === null) return translation
   if (layout === "original-folded") return `${translation}\n\n${quote(`[!quote]-\n${original}`)}`
   return `${quote(original)}\n\n${translation}`
 }
@@ -72,13 +73,22 @@ function renderCell(unit: TranslationUnit, layout: Layout): string {
 
 function renderList(list: ListBlock): string {
   return list.items
-    .map((item, index) => {
-      const marker = list.ordered ? `${index + 1}.` : "-"
-      const indent = " ".repeat(marker.length + 1)
-      const nested = item.lists.map((nestedList) => indented(renderList(nestedList), indent))
-      return [`${marker} ${translationOnly(item.unit)}`, ...nested].join("\n")
-    })
+    .map((item, index) => renderListItem(item, list.ordered ? `${index + 1}.` : "-"))
     .join("\n")
+}
+
+// Text after a nested list is set off by a blank line so it does not join the
+// nested list's last item.
+function renderListItem(item: ListItem, marker: string): string {
+  const body = item.blocks
+    .map((block, index) => {
+      if (block.type === "list") return `${index === 0 ? "" : "\n"}${renderList(block)}`
+      return `${index === 0 ? "" : "\n\n"}${translationOnly(block.unit)}`
+    })
+    .join("")
+  const indent = " ".repeat(marker.length + 1)
+  const [first = "", ...rest] = body.split("\n")
+  return [first === "" ? marker : `${marker} ${first}`, ...rest.map((line) => indented(line, indent))].join("\n")
 }
 
 function indented(text: string, indent: string): string {
@@ -93,10 +103,10 @@ function translationOnly(unit: TranslationUnit): string {
 }
 
 function originalMarkdown(unit: TranslationUnit): string {
-  return turndown.turndown(unit.originalHtml)
+  return unit.originalHtml === null ? "" : turndown.turndown(unit.originalHtml)
 }
 
-// A Bilingual Mode Translation is plain text, so nothing in it may read as Markdown.
+// A Translation is rendered as plain text, so nothing in it may read as Markdown.
 function translationMarkdown(translation: string): string {
   return turndown.escape(translation)
 }
