@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "已打开 Obsidian，笔记已复制到剪贴板。$TOTAL$ 个翻译单元中有 $TRANSLATED$ 个已翻译。",
+    "message": "正在打开 Obsidian，笔记已复制到剪贴板。$TOTAL$ 个翻译单元中有 $TRANSLATED$ 个已翻译。",
     "placeholders": {
       "translated": {
         "content": "$1",

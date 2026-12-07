@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Obsidian を開きました。ノートはクリップボードにあります。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
+    "message": "Obsidian を開いています。ノートはクリップボードにあります。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
     "placeholders": {
       "translated": {
         "content": "$1",

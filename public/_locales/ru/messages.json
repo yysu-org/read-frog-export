@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Obsidian открыт. Заметка находится в буфере обмена. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
+    "message": "Открываем Obsidian. Заметка находится в буфере обмена. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
     "placeholders": {
       "translated": {
         "content": "$1",

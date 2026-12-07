@@ -205,7 +205,7 @@ describe("popup Obsidian destination", () => {
 
     await vi.waitFor(() => {
       expect(doc.querySelector("#status")!.textContent).toBe(
-        "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
+        "Opening Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
       )
     })
   })
@@ -277,7 +277,7 @@ describe("popup Obsidian destination without a click in the popup", () => {
 
     await vi.waitFor(() => {
       expect(status.textContent).toBe(
-        "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
+        "Opening Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
       )
     })
     expect(openInObsidian).toHaveBeenCalledTimes(1)
@@ -330,7 +330,7 @@ describe("popup Obsidian destination without a click in the popup", () => {
 
     await vi.waitFor(() => {
       expect(doc.querySelector("#status")!.textContent).toBe(
-        "Opened Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
+        "Opening Obsidian. Your clipboard now holds the note. 2 of 2 units translated.",
       )
     })
     expect(openInObsidian).toHaveBeenCalledTimes(1)
