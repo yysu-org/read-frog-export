@@ -13,5 +13,8 @@
   },
   "exportFailed": {
     "message": "The export failed. Reload the page and try again."
+  },
+  "commandExportMarkdown": {
+    "message": "Export Markdown"
   }
 }
