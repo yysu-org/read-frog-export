@@ -1,0 +1,117 @@
+name: Release
+
+# Every push to main (a merged PR) builds the Chrome zip and publishes it as a
+# GitHub Release. Pull requests run the same build and tests without releasing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Releases run one at a time so two merges never pick the same version.
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      previous: ${{ steps.version.outputs.previous }}
+      released: ${{ steps.version.outputs.released }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # package.json holds major.minor; each release bumps the patch number
+      # past the latest tag in that series.
+      - name: Pick the version
+        id: version
+        run: |
+          base=$(node -p 'require("./package.json").version')
+          series=${base%.*}
+          patch=${base##*.}
+          last=$(git tag --list "v$series.*" --sort=-v:refname | head -n1)
+          if [ -n "$last" ] && [ $(( ${last##*.} + 1 )) -gt "$patch" ]; then
+            patch=$(( ${last##*.} + 1 ))
+          fi
+          {
+            echo "version=$series.$patch"
+            echo "previous=$(git tag --list 'v*' --sort=-v:refname | head -n1)"
+            echo "released=$(git tag --points-at HEAD --list 'v*' | head -n1)"
+          } >> "$GITHUB_OUTPUT"
+
+      - run: npm pkg set version=${{ steps.version.outputs.version }}
+
+      - run: pnpm compile
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - run: pnpm build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chrome-extension
+          path: .output/read-frog-export-${{ steps.version.outputs.version }}-chrome.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    # A re-run on a commit that already has a release does nothing.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.released == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+      PREVIOUS: ${{ needs.build.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: chrome-extension
+
+      - name: Write the release notes
+        run: |
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            echo "## Install"
+            echo
+            echo "1. Download \`read-frog-export-$VERSION-chrome.zip\` below and unzip it."
+            echo "2. Open \`chrome://extensions\`, turn on **Developer mode**, click **Load unpacked**, and choose the unzipped folder."
+            echo
+            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+              -f tag_name="v$VERSION" \
+              -f target_commitish="$GITHUB_SHA" \
+              ${PREVIOUS:+-f previous_tag_name="$PREVIOUS"} \
+              --jq .body
+            echo
+            echo "## Commits"
+            echo
+            git log --no-merges --format="* %s ([\`%h\`]($repo_url/commit/%H))" "${PREVIOUS:+$PREVIOUS..}$GITHUB_SHA"
+          } > notes.md
+
+      - name: Publish the release
+        run: |
+          gh release create "v$VERSION" "read-frog-export-$VERSION-chrome.zip" \
+            --title "v$VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"

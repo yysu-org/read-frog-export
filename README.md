@@ -12,6 +12,8 @@ Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md).
 
 The extension is not published to any extension store. Chrome (or another Chromium browser) is the supported browser.
 
+Every merge to `main` publishes a ready-to-install zip on the [Releases](https://github.com/yysu-org/read-frog-export/releases) page. Download `read-frog-export-<version>-chrome.zip` from the latest release, unzip it, and follow steps 2–4 below, choosing the unzipped folder. To build it yourself instead:
+
 1. Install [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/), then build:
 
    ```sh
@@ -128,6 +130,8 @@ pnpm test       # Vitest unit tests against HTML fixtures of Read Frog's markup
 pnpm test:e2e   # build the e2e extension and run the Playwright tests
 pnpm build      # production build and zip in .output/
 ```
+
+The [Release workflow](.github/workflows/release.yml) runs `compile`, `test`, `test:e2e` and `build` on every pull request. On every push to `main` it also publishes a GitHub Release. `package.json` sets the major and minor version; each release takes the next patch number after the latest tag in that series, so `0.1.0` is followed by `v0.1.1`, `v0.1.2`, and so on. To start a new series, change `version` in `package.json`, for example to `0.2.0`. The release notes list the merged PRs and the commits since the previous release.
 
 The e2e build alone adds a `http://localhost/*` host permission, because Playwright cannot grant `activeTab` by clicking the toolbar button. The released build has no host permissions.
 
