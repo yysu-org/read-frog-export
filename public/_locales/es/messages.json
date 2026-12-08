@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Markdown descargado (solo texto original)."
+  },
   "exportSavedToObsidian": {
     "message": "Abriendo Obsidian. La nota está en el portapapeles. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Abriendo Obsidian. La nota (solo texto original) está en el portapapeles."
+  },
   "exportCopiedForObsidian": {
     "message": "La nota está en el portapapeles. Haz clic en Abrir en Obsidian para crearla. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "La nota (solo texto original) está en el portapapeles. Haz clic en Abrir en Obsidian para crearla."
   },
   "openInObsidian": {
     "message": "Abrir en Obsidian"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "Original plegado"
+  },
+  "layoutTranslationOmitted": {
+    "message": "Traducción omitida"
   },
   "settingsExportScope": {
     "message": "Alcance de la exportación"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "No hay nada traducido que exportar. Traduce primero la página con Read Frog."
+  },
+  "nothingOriginalToExport": {
+    "message": "No se exportó nada: el modo solo traducción de Read Frog ha sustituido el texto original en esta página. Cambia Read Frog al modo bilingüe y vuelve a exportar."
   },
   "noUnitFound": {
     "message": "Read Frog ha trabajado en esta página, pero no se encontró ninguna traducción. Puede que Read Frog haya cambiado la forma de mostrar las traducciones."

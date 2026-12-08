@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Markdown endirildi (yalnız orijinal mətn)."
+  },
   "exportSavedToObsidian": {
     "message": "Obsidian açılır. Qeyd artıq mübadilə buferindədir. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Obsidian açılır. Qeyd (yalnız orijinal mətn) artıq mübadilə buferindədir."
+  },
   "exportCopiedForObsidian": {
     "message": "Qeyd artıq mübadilə buferindədir. Qeydi yaratmaq üçün Obsidian-də aç düyməsini klikləyin. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "Qeyd (yalnız orijinal mətn) artıq mübadilə buferindədir. Qeydi yaratmaq üçün Obsidian-də aç düyməsini klikləyin."
   },
   "openInObsidian": {
     "message": "Obsidian-də aç"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "Orijinal yığılmış"
+  },
+  "layoutTranslationOmitted": {
+    "message": "Tərcüməsiz"
   },
   "settingsExportScope": {
     "message": "İxrac əhatəsi"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "İxrac ediləcək tərcümə yoxdur. Əvvəlcə səhifəni Read Frog ilə tərcümə edin."
+  },
+  "nothingOriginalToExport": {
+    "message": "Heç nə ixrac edilmədi: Read Frog-un yalnız tərcümə rejimi bu səhifədə orijinal mətni əvəz edib. Read Frog-u ikidilli rejimə keçirin və yenidən ixrac edin."
   },
   "noUnitFound": {
     "message": "Read Frog bu səhifədə işləyib, lakin heç bir tərcümə tapılmadı. Ola bilsin ki, Read Frog tərcümələri göstərmə üsulunu dəyişib."

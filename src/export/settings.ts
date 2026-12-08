@@ -1,4 +1,4 @@
-export type Layout = "original-quoted" | "original-omitted" | "original-folded"
+export type Layout = "original-quoted" | "original-omitted" | "original-folded" | "translation-omitted"
 
 export type ExportScope = "article" | "whole-page"
 
@@ -24,7 +24,12 @@ export interface SyncStorageArea {
 
 const SETTINGS_KEY = "settings"
 
-const LAYOUTS: readonly Layout[] = ["original-quoted", "original-omitted", "original-folded"]
+export const LAYOUTS: readonly Layout[] = [
+  "original-quoted",
+  "original-omitted",
+  "original-folded",
+  "translation-omitted",
+]
 const EXPORT_SCOPES: readonly ExportScope[] = ["article", "whole-page"]
 
 export async function loadSettings(area: SyncStorageArea): Promise<ExportSettings> {

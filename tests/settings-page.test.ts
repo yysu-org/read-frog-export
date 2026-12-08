@@ -40,6 +40,18 @@ async function openSettingsPage(storage: SyncStorageArea) {
 }
 
 describe("settings page", () => {
+  it("offers Translation Omitted as a Layout and saves it", async () => {
+    const storage = createFakeSyncArea()
+    const { doc, labelOf } = await openSettingsPage(storage)
+    const translationOmitted = doc.querySelector<HTMLInputElement>('[name="layout"][value="translation-omitted"]')!
+
+    expect(labelOf(translationOmitted)).toBe("Translation Omitted")
+    translationOmitted.checked = true
+    translationOmitted.dispatchEvent(new doc.defaultView!.Event("change", { bubbles: true }))
+
+    await vi.waitFor(async () => expect((await loadSettings(storage)).layout).toBe("translation-omitted"))
+  })
+
   it("shows the defaults when nothing has been saved", async () => {
     const { field, checked, doc, labelOf } = await openSettingsPage(createFakeSyncArea())
 

@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Markdown indirildi (yalnızca orijinal metin)."
+  },
   "exportSavedToObsidian": {
     "message": "Obsidian açılıyor. Not artık panonuzda. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Obsidian açılıyor. Not (yalnızca orijinal metin) artık panonuzda."
+  },
   "exportCopiedForObsidian": {
     "message": "Not artık panonuzda. Notu oluşturmak için Obsidian'da aç düğmesine tıklayın. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "Not (yalnızca orijinal metin) artık panonuzda. Notu oluşturmak için Obsidian'da aç düğmesine tıklayın."
   },
   "openInObsidian": {
     "message": "Obsidian'da aç"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "Orijinal katlanmış"
+  },
+  "layoutTranslationOmitted": {
+    "message": "Çeviri çıkarılmış"
   },
   "settingsExportScope": {
     "message": "Dışa aktarma kapsamı"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "Dışa aktarılacak çeviri yok. Önce sayfayı Read Frog ile çevirin."
+  },
+  "nothingOriginalToExport": {
+    "message": "Hiçbir şey dışa aktarılmadı: Read Frog'un yalnızca çeviri modu bu sayfadaki orijinal metni değiştirdi. Read Frog'u iki dilli moda geçirip yeniden dışa aktarın."
   },
   "noUnitFound": {
     "message": "Read Frog bu sayfada çalışmış, ancak hiçbir çeviri bulunamadı. Read Frog çevirileri gösterme biçimini değiştirmiş olabilir."

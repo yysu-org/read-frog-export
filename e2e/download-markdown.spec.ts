@@ -83,6 +83,21 @@ test("the popup says the Original is unavailable on a Translation-only page", as
   )
 })
 
+test("Translation Omitted chosen in the popup downloads only the Originals", async () => {
+  const popup = await openPopupOver("bilingual")
+
+  await popup.getByLabel("Layout").selectOption({ label: "Translation Omitted" })
+  await popup.getByRole("button", { name: "Download Markdown" }).click()
+
+  const markdown = await downloadedMarkdown(/^\d{4}-\d{2}-\d{2} 狐狸與狗\.md$/)
+  expect(markdown).toContain("tags: [readfrog]\n")
+  expect(markdown).toContain("The quick brown fox jumps over the lazy dog.\n\nThe dog did not move at all.\n")
+  expect(markdown).not.toContain("敏捷的棕色狐狸")
+  await expect(popup.getByRole("status")).toHaveText("Markdown downloaded (original text only).")
+
+  await popup.getByLabel("Layout").selectOption({ label: "Original Quoted" })
+})
+
 async function openPopupOver(fixture: string): Promise<Page> {
   const { port } = server.address() as AddressInfo
   const page = await context.newPage()

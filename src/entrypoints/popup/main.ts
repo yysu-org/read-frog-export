@@ -4,7 +4,7 @@ import type { CompletionScrollResult } from "../../completion-scroll/completion-
 import { copyNoteForObsidian, hasObsidianVault, openObsidianUri } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
 import { PRINT_DOCUMENT_KEY, PRINT_SUMMARY_KEY, type PrintableDocument } from "../../export/print"
-import { loadSettings } from "../../export/settings"
+import { type Layout, loadSettings, saveSettings } from "../../export/settings"
 import { type ExportSummary, initPopup, requireSomethingToExport } from "../../popup/controller"
 
 const message = (key: string, substitutions?: string[]) =>
@@ -14,10 +14,16 @@ void initPopup(document, {
   message,
   loadDestination: async () =>
     hasObsidianVault(await loadSettings(browser.storage.sync)) ? "obsidian" : "download",
-  exportMarkdown: async (): Promise<ExportSummary> => {
+  layoutSetting: {
+    load: async () => (await loadSettings(browser.storage.sync)).layout,
+    save: async (layout) => {
+      await saveSettings(browser.storage.sync, { ...(await loadSettings(browser.storage.sync)), layout })
+    },
+  },
+  exportMarkdown: async (layout): Promise<ExportSummary> => {
     const [settings, result] = await Promise.all([
       loadSettings(browser.storage.sync),
-      exportActiveTab(),
+      exportActiveTab(layout),
     ])
     if (hasObsidianVault(settings)) {
       const uri = await copyNoteForObsidian(result, settings, { writeClipboard })
@@ -38,8 +44,8 @@ void initPopup(document, {
   pendingActions: createSessionPendingActionStore(browser.storage.session),
 })
 
-async function exportActiveTab(): Promise<ExportResult> {
-  return requireSomethingToExport(await captureActiveTab())
+async function exportActiveTab(layout?: Layout): Promise<ExportResult> {
+  return requireSomethingToExport(await captureActiveTab(), layout)
 }
 
 async function captureActiveTab(): Promise<ExportResult> {
