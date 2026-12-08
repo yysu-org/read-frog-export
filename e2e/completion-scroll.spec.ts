@@ -67,6 +67,8 @@ test("translating the whole page is offered on a complete page, and asks for con
   await expect(popup.getByText(confirmation)).toBeVisible()
   await popup.getByRole("button", { name: "Scroll and export" }).click()
   await expect(popup.getByRole("status")).toHaveText("Markdown downloaded. 2 of 2 units translated.", { timeout: 20_000 })
+  // Chrome may finish writing the file after the popup reports it, which would leak it into the next test.
+  await expect.poll(() => readdirSync(downloads)).toEqual([expect.stringMatching(/\.md$/)])
 })
 
 test("after 60 seconds the Completion Scroll reports what is still Pending, and cancelling produces no file", async () => {
