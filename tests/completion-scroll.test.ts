@@ -43,7 +43,6 @@ function fakePage(options: { height: number; units: FakeUnit[]; start?: number }
     scrollTo(next) {
       position = { left: next.left, top: Math.max(0, Math.min(next.top, height - VIEWPORT)) }
       scrolledTo.push(position.top)
-      noticeVisibleUnits()
     },
     viewportHeight: () => VIEWPORT,
     pageHeight: () => height,
@@ -51,7 +50,10 @@ function fakePage(options: { height: number; units: FakeUnit[]; start?: number }
   }
   const clock: ScrollClock = {
     now: () => now,
+    // Like an IntersectionObserver, Read Frog only notices what is in view
+    // once the page gets to run, not in the middle of a scroll.
     async sleep(ms) {
+      noticeVisibleUnits()
       now += ms
     },
   }
@@ -108,8 +110,7 @@ describe("Completion Scroll", () => {
     const result = await completionScroll(fake.page, fake.clock)
 
     expect(result).toEqual({ timedOut: true, pending: 2 })
-    expect(fake.elapsed()).toBeGreaterThanOrEqual(60_000)
-    expect(fake.elapsed()).toBeLessThanOrEqual(61_000)
+    expect(fake.elapsed()).toBe(60_000)
   })
 
   it.each([
