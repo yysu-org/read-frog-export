@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Obsidian açıldı. Qeyd artıq mübadilə buferindədir. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
+    "message": "Obsidian açılır. Qeyd artıq mübadilə buferindədir. Tərcümə vahidlərindən $TRANSLATED$/$TOTAL$ tərcümə olunub.",
     "placeholders": {
       "translated": {
         "content": "$1",

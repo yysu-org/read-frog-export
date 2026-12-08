@@ -3,7 +3,7 @@ import { createSessionPendingActionStore } from "../../commands/pending-action"
 import type { CompletionScrollResult } from "../../completion-scroll/completion-scroll"
 import { copyNoteForObsidian, hasObsidianVault, openObsidianUri } from "../../destinations/obsidian"
 import type { ExportResult } from "../../export/export-page"
-import { PRINT_DOCUMENT_KEY, type PrintableDocument } from "../../export/print"
+import { PRINT_DOCUMENT_KEY, PRINT_SUMMARY_KEY, type PrintableDocument } from "../../export/print"
 import { loadSettings } from "../../export/settings"
 import { type ExportSummary, initPopup, requireSomethingToExport } from "../../popup/controller"
 
@@ -28,7 +28,7 @@ void initPopup(document, {
   },
   exportPdf: async () => {
     const result = await exportActiveTab()
-    await openPrintPage(result.document)
+    await openPrintPage(result.document, unitsTranslatedSummary(result))
     return result
   },
   // Checked before requireSomethingToExport: a page whose units are all Pending
@@ -93,8 +93,13 @@ function openUri(uri: string): void {
 
 // The print page reads the Document from session storage, which holds only
 // what survives JSON.
-async function openPrintPage({ title, originalTitle, source, blocks }: PrintableDocument): Promise<void> {
+async function openPrintPage({ title, originalTitle, source, blocks }: PrintableDocument, summary: string): Promise<void> {
   const printable: PrintableDocument = { title, originalTitle, source, blocks }
-  await browser.storage.session.set({ [PRINT_DOCUMENT_KEY]: printable })
+  await browser.storage.session.set({ [PRINT_DOCUMENT_KEY]: printable, [PRINT_SUMMARY_KEY]: summary })
   await browser.tabs.create({ url: browser.runtime.getURL("/print.html") })
+}
+
+function unitsTranslatedSummary({ counts, originalUnavailable }: ExportResult): string {
+  const translated = message("unitsTranslated", [String(counts.translated), String(counts.total)])
+  return originalUnavailable ? `${translated} ${message("originalUnavailable")}` : translated
 }

@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Đã mở Obsidian. Ghi chú hiện có trong bộ nhớ tạm. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
+    "message": "Đang mở Obsidian. Ghi chú hiện có trong bộ nhớ tạm. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
     "placeholders": {
       "translated": {
         "content": "$1",

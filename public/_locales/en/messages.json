@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Opened Obsidian. Your clipboard now holds the note. $TRANSLATED$ of $TOTAL$ units translated.",
+    "message": "Opening Obsidian. Your clipboard now holds the note. $TRANSLATED$ of $TOTAL$ units translated.",
     "placeholders": {
       "translated": {
         "content": "$1",

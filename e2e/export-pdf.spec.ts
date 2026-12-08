@@ -61,6 +61,22 @@ test("Export PDF opens the bilingual print page and the print dialog", async () 
   await expect(popup.getByRole("status")).toHaveText("Print page opened. 18 of 18 units translated.")
 })
 
+// The popup closes when the print page opens, so the print page repeats its summary.
+test("the print page shows the export summary on screen but not in the PDF", async () => {
+  const { popup } = await openPopupBeside(await openFixture())
+
+  const [printPage] = await Promise.all([
+    context.waitForEvent("page"),
+    popup.getByRole("button", { name: "Export PDF" }).click(),
+  ])
+
+  const summary = printPage.locator(".export-summary")
+  await expect(summary).toHaveText("18 of 18 units translated.")
+  await expect(summary).toBeVisible()
+  await printPage.emulateMedia({ media: "print" })
+  await expect(summary).toBeHidden()
+})
+
 test("the PDF command's pending action runs the PDF export when the popup opens", async () => {
   const page = await openFixture()
   const worker = await serviceWorker()

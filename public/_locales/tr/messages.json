@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Obsidian açıldı. Not artık panonuzda. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
+    "message": "Obsidian açılıyor. Not artık panonuzda. Çevrilen çeviri birimi: $TOTAL$ birimden $TRANSLATED$.",
     "placeholders": {
       "translated": {
         "content": "$1",

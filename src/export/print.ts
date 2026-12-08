@@ -2,15 +2,24 @@ import type { Block, ExportDocument, ListBlock, TableBlock } from "./document"
 import type { TranslationUnit } from "./extraction"
 
 export const PRINT_DOCUMENT_KEY = "printDocument"
+export const PRINT_SUMMARY_KEY = "printSummary"
 
 // What the print page receives: the Document as it survives extension storage.
 export type PrintableDocument = Pick<ExportDocument, "title" | "originalTitle" | "source" | "blocks">
 
-export function renderPrintPage(page: Document, document: PrintableDocument): void {
+// The summary is the popup's export status; the popup closes when this page opens.
+export function renderPrintPage(page: Document, document: PrintableDocument, summary?: string): void {
   page.title = document.title
   const main = page.createElement("main")
   main.append(...document.blocks.map((block) => renderBlock(page, block)))
   page.body.replaceChildren(header(page, document), main)
+  if (summary) {
+    const status = page.createElement("p")
+    status.className = "export-summary"
+    status.setAttribute("role", "status")
+    status.textContent = summary
+    page.body.prepend(status)
+  }
 }
 
 function header(page: Document, document: PrintableDocument): HTMLElement {

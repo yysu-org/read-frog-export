@@ -25,7 +25,7 @@
     }
   },
   "exportSavedToObsidian": {
-    "message": "Obsidian se ha abierto. La nota está en el portapapeles. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
+    "message": "Abriendo Obsidian. La nota está en el portapapeles. Unidades de traducción traducidas: $TRANSLATED$ de $TOTAL$.",
     "placeholders": {
       "translated": {
         "content": "$1",
