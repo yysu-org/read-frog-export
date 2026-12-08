@@ -69,15 +69,17 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     element.textContent = deps.message(element.dataset.i18n!)
   }
 
-  const destination: MarkdownDestination = deps.loadDestination
-    ? await deps.loadDestination()
-    : "download"
+  // Loaded together: the buttons have no listeners until both arrive.
+  const [destination, savedLayout] = await Promise.all([
+    deps.loadDestination ? deps.loadDestination() : ("download" as const),
+    deps.layoutSetting ? deps.layoutSetting.load() : DEFAULT_SETTINGS.layout,
+  ])
   markdownButton.textContent = deps.message(
     destination === "obsidian" ? "saveToObsidian" : "downloadMarkdown",
   )
 
   const layoutSelect = doc.querySelector<HTMLSelectElement>("#layout")!
-  let layout: Layout = deps.layoutSetting ? await deps.layoutSetting.load() : DEFAULT_SETTINGS.layout
+  let layout: Layout = savedLayout
   layoutSelect.value = layout
   // The export reads the saved Layout, so it waits for the last save.
   let savingLayout = Promise.resolve()
