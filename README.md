@@ -1,5 +1,7 @@
 # Read Frog Exporter
 
+**English** · [简体中文](readmes/README.zh-CN.md) · [繁體中文](readmes/README.zh-TW.md) · [日本語](readmes/README.ja.md) · [한국어](readmes/README.ko.md) · [Español](readmes/README.es.md) · [Русский](readmes/README.ru.md) · [Türkçe](readmes/README.tr.md) · [Tiếng Việt](readmes/README.vi.md)
+
 A browser extension that saves a web page translated by [Read Frog](https://github.com/mengxi-ream/read-frog) as a clean document: a Markdown note in your Obsidian vault, a Markdown download, or a PDF.
 
 It does not translate anything. When you trigger an **Export**, it reads the **Translation Units** Read Frog has already placed on the page, builds a **Document** from them (title, headings, paragraphs, lists, quotes, code, tables, images), and sends it to a **Destination**.
@@ -36,20 +38,24 @@ Translate a page with Read Frog first, in **Bilingual Mode** or **Translation-on
 
 Click the toolbar button to open the popup:
 
+- **Layout** chooses how the Markdown arranges **Original** and **Translation** (see [Settings](#settings)). The choice is saved to the same setting as on the settings page.
 - **Save to Obsidian** (when a vault name is set) or **Download Markdown** (when it is not) exports the page as Markdown.
 - **Export PDF** opens a print page and the browser's print dialog.
 - **Translate the whole page, then export** runs a **Completion Scroll** and then the Markdown export. It always asks first, because making Read Frog translate the rest of the page may use your paid translation quota.
 
-After an export the popup reports how many **Translation Units** were **Translated** out of the total found. In **Translation-only Mode** it also says the **Original** is unavailable.
+After an export the popup reports how many **Translation Units** were **Translated** out of the total found. In **Translation-only Mode** it also says the **Original** is unavailable. Under **Translation Omitted** it only says the Markdown contains the original text.
 
 When nothing can be exported, no file is produced and the popup says why:
 
-- the page has no **Translation** ("Translate the page with Read Frog first"), or
-- the page shows Read Frog's traces but no **Translation Unit** can be found. This usually means a Read Frog update changed its markup; the message links to the [issue tracker](https://github.com/yysu-org/read-frog-export/issues) so you can report it.
+- the page has no **Translation** ("Translate the page with Read Frog first");
+- the page shows Read Frog's traces but no **Translation Unit** can be found. This usually means a Read Frog update changed its markup; the message links to the [issue tracker](https://github.com/yysu-org/read-frog-export/issues) so you can report it;
+- under **Translation Omitted**, Read Frog's **Translation-only Mode** has replaced at least one **Original** on the page ("switch Read Frog to Bilingual Mode"). Nothing is exported, not even the units whose **Original** is still there.
+
+Under **Translation Omitted** a page with no **Translation** yet can still be exported, as long as its **Translation Units** can be found.
 
 ### Incomplete Pages
 
-If at least one unit inside the **Export Scope** is still **Pending**, the export stops and offers three choices:
+If at least one unit inside the **Export Scope** is still **Pending**, the export stops (except for a Markdown export under **Translation Omitted**, which does not need the **Translations**) and offers three choices:
 
 - **Export what is translated**: export now. **Pending**, **Failed**, and **Untranslated** units are exported as their **Original**.
 - **Wait for translation to finish**: confirm, then a **Completion Scroll** scrolls through the page so Read Frog translates it, and the export runs when it finishes. The scroll ends when the bottom of the page has been reached and nothing is **Pending**, stops after 60 seconds at most, and returns the page to your scroll position. If it times out, the popup says how many units are still **Pending** and offers **Export anyway** or **Cancel**.
@@ -74,7 +80,7 @@ Open the settings from the extension's **Details** page in `chrome://extensions`
 | --- | --- | --- |
 | Obsidian vault name | empty | The vault to create notes in. Leave empty to download Markdown files instead. |
 | Folder in the vault | empty (vault root) | The folder the note is created in. |
-| Layout | **Original Quoted** | How the Markdown arranges **Original** and **Translation**. |
+| Layout | **Original Quoted** | How the Markdown arranges **Original** and **Translation**. Also selectable in the popup. |
 | Export Scope | Main article only (**Article Scope**) | **Article Scope** or **Whole-page Scope**. |
 
 **Export Scope**: **Article Scope** uses Mozilla Readability to find the main article and leaves out navigation, sidebars, and comments. When no article can be detected, the export covers the whole page. Switch to **Whole-page Scope** when article detection picks the wrong region.
@@ -84,6 +90,7 @@ Open the settings from the extension's **Details** page in `chrome://extensions`
 - **Original Quoted**: each **Original** as a block quote, followed by its **Translation**.
 - **Original Omitted**: only the **Translation**.
 - **Original Folded**: the **Translation**, followed by the **Original** in a collapsed Obsidian `[!quote]-` callout.
+- **Translation Omitted**: only the **Original**.
 
 ### Destinations
 
@@ -95,10 +102,10 @@ Open the settings from the extension's **Details** page in `chrome://extensions`
 
 ### What the Markdown contains
 
-- Frontmatter with `title`, `original_title` (when available), `source`, `saved` (local date, `YYYY-MM-DD`), and `tags: [readfrog, translation]`.
-- The page's top heading becomes the note title, using its **Translation**; the other headings move up one level. If the page has no heading, the page's tab title is used.
+- Frontmatter with `title`, `original_title` (when available), `source`, `saved` (local date, `YYYY-MM-DD`), and `tags: [readfrog, translation]`. Under **Translation Omitted**, `title` is the original title, there is no `original_title`, and the tags are `[readfrog]`.
+- The page's top heading becomes the note title, using its **Translation** (its **Original** under **Translation Omitted**); the other headings move up one level. If the page has no heading, the page's tab title is used.
 - The file name is `YYYY-MM-DD <title>`, with characters Obsidian does not allow removed, capped at 120 characters.
-- Headings and list items show only the **Translation**, in every **Layout**. Table cells show the **Translation**, a line break, then the **Original** (the **Translation** only under **Original Omitted**).
+- Headings and list items show only the **Translation**, in every **Layout** except **Translation Omitted**, where they show only the **Original**. Table cells show the **Translation**, a line break, then the **Original** (the **Translation** only under **Original Omitted**, the **Original** only under **Translation Omitted**).
 - Ordered and nested lists, block quotes, code blocks (unchanged), tables, and images (linked by their original address) are kept.
 - An **Original** keeps its links and inline formatting.
 - A unit without a **Translation** (**Untranslated**, **Pending**, or **Failed**) appears as its **Original**.
@@ -108,7 +115,7 @@ Open the settings from the extension's **Details** page in `chrome://extensions`
 ## Known limitations
 
 - **Read Frog updates can break extraction.** The extension depends on class and attribute names internal to Read Frog. A Read Frog release can rename them without notice; the popup then reports that no translation could be found and links to the issue tracker.
-- **No Original in Translation-only Mode.** Read Frog replaces the text on the page and keeps the **Original** only in its own memory, so the export contains only **Translations**.
+- **No Original in Translation-only Mode.** Read Frog replaces the text on the page and keeps the **Original** only in its own memory, so the export contains only **Translations**, and **Translation Omitted** cannot export the page.
 - **Translations have no links or formatting.** In **Bilingual Mode** a **Translation** is plain text. Links and emphasis are kept only in the **Original**, and are lost under **Original Omitted**.
 - **Iframes are not read.** Content inside iframes is not exported.
 - **Untranslated units are not guessed at.** A unit Read Frog has not reached yet looks the same as one it chose to skip; both are exported as their **Original**, and only **Pending** units make a page an **Incomplete Page**.
@@ -140,6 +147,10 @@ The e2e build alone adds a `http://localhost/*` host permission, because Playwri
 Every Read Frog class and attribute name the extension depends on lives in one module, [`src/read-frog/selectors.ts`](src/read-frog/selectors.ts), verified against **Read Frog 1.66.0** (`READ_FROG_VERIFIED_VERSION`). When a Read Frog release breaks extraction, that module is the place to fix it; update the verified version there and in this README.
 
 Vocabulary is in [GLOSSARY.md](GLOSSARY.md) and decisions are in [docs/adr/](docs/adr/).
+
+### README translations
+
+The English README is the authoritative one. The translations in [`readmes/`](readmes/) are machine-translated (except Traditional Chinese) and use the interface's names for buttons, settings and **Layouts** in each language. When you change this README, update every translation in the same pull request; `pnpm test` fails when a translation's headings or language links no longer match the English README.
 
 ### Interface translations
 
