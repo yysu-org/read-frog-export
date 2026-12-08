@@ -28,12 +28,14 @@ export async function initSettingsPage(doc: Document, deps: SettingsPageDeps): P
 
   form.addEventListener("submit", (event) => event.preventDefault())
 
-  // Saves run one after another so the last change is the one that stays.
+  // Saves run one after another so the last change is the one that stays. Only the
+  // changed setting is written, so a Layout chosen in the popup meanwhile is kept.
   let saving = Promise.resolve()
-  form.addEventListener("change", () => {
-    const changed = formSettings(form)
+  form.addEventListener("change", (event) => {
+    const name = (event.target as HTMLInputElement).name as keyof ExportSettings
+    const value = formSettings(form)[name]
     saving = saving
-      .then(() => saveSettings(deps.storage, changed))
+      .then(async () => saveSettings(deps.storage, { ...(await loadSettings(deps.storage)), [name]: value }))
       .then(
         () => {
           status.textContent = deps.message("settingsSaved")

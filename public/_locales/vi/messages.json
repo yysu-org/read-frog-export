@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Đã tải Markdown xuống (chỉ bản gốc)."
+  },
   "exportSavedToObsidian": {
     "message": "Đang mở Obsidian. Ghi chú hiện có trong bộ nhớ tạm. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Đang mở Obsidian. Ghi chú (chỉ bản gốc) hiện có trong bộ nhớ tạm."
+  },
   "exportCopiedForObsidian": {
     "message": "Ghi chú hiện có trong bộ nhớ tạm. Nhấn Mở trong Obsidian để tạo ghi chú. Đã dịch $TRANSLATED$/$TOTAL$ đơn vị dịch.",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "Ghi chú (chỉ bản gốc) hiện có trong bộ nhớ tạm. Nhấn Mở trong Obsidian để tạo ghi chú."
   },
   "openInObsidian": {
     "message": "Mở trong Obsidian"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "Thu gọn bản gốc"
+  },
+  "layoutTranslationOmitted": {
+    "message": "Bỏ bản dịch"
   },
   "settingsExportScope": {
     "message": "Phạm vi xuất"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "Không có bản dịch nào để xuất. Hãy dịch trang bằng Read Frog trước."
+  },
+  "nothingOriginalToExport": {
+    "message": "Không có gì được xuất: chế độ chỉ bản dịch của Read Frog đã thay thế bản gốc trên trang này. Hãy chuyển Read Frog sang chế độ song ngữ rồi xuất lại."
   },
   "noUnitFound": {
     "message": "Read Frog đã xử lý trang này nhưng không tìm thấy bản dịch nào. Có thể Read Frog đã thay đổi cách hiển thị bản dịch."

@@ -76,7 +76,7 @@ Where a **Document** goes: Obsidian, a Markdown download, or PDF.
 _Avoid_: Target (ambiguous with target language), format
 
 **Layout** (版面):
-How **Original** and **Translation** are arranged in a Markdown **Document**: **Original Quoted**, **Original Omitted**, or **Original Folded**.
+How **Original** and **Translation** are arranged in a Markdown **Document**: **Original Quoted**, **Original Omitted**, **Original Folded**, or **Translation Omitted**.
 
 **Original Quoted**:
 The **Layout** that shows each **Original** as a quote alongside its **Translation**.
@@ -87,3 +87,7 @@ _Avoid_: Translation-only (reserved for **Translation-only Mode**)
 
 **Original Folded**:
 The **Layout** that shows each **Translation** first with its **Original** collapsed beneath it.
+
+**Translation Omitted** (只要原文):
+The **Layout** that shows only each **Original**.
+_Avoid_: Original-only, source-only

@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Markdown をダウンロードしました（原文のみ）。"
+  },
   "exportSavedToObsidian": {
     "message": "Obsidian を開いています。ノートはクリップボードにあります。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Obsidian を開いています。ノート（原文のみ）はクリップボードにあります。"
+  },
   "exportCopiedForObsidian": {
     "message": "ノートをクリップボードにコピーしました。「Obsidian で開く」をクリックするとノートが作成されます。翻訳単位 $TOTAL$ 件中 $TRANSLATED$ 件が翻訳済みです。",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "ノート（原文のみ）をクリップボードにコピーしました。「Obsidian で開く」をクリックするとノートが作成されます。"
   },
   "openInObsidian": {
     "message": "Obsidian で開く"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "原文を折りたたむ"
+  },
+  "layoutTranslationOmitted": {
+    "message": "訳文を省略"
   },
   "settingsExportScope": {
     "message": "エクスポート範囲"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "エクスポートできる翻訳がありません。先に Read Frog でページを翻訳してください。"
+  },
+  "nothingOriginalToExport": {
+    "message": "何もエクスポートされませんでした。Read Frog の訳文のみモードによって、このページの原文が置き換えられています。Read Frog を二言語モードに切り替えてから、もう一度エクスポートしてください。"
   },
   "noUnitFound": {
     "message": "Read Frog がこのページを処理した形跡はありますが、訳文が見つかりませんでした。Read Frog の訳文の表示方法が変わった可能性があります。"

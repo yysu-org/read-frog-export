@@ -6,6 +6,13 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <label for="layout" data-i18n="settingsLayout"></label>
+    <select id="layout">
+      <option value="original-quoted" data-i18n="layoutOriginalQuoted"></option>
+      <option value="original-omitted" data-i18n="layoutOriginalOmitted"></option>
+      <option value="original-folded" data-i18n="layoutOriginalFolded"></option>
+      <option value="translation-omitted" data-i18n="layoutTranslationOmitted"></option>
+    </select>
     <button id="export-markdown" type="button" data-i18n="downloadMarkdown"></button>
     <button id="export-pdf" type="button" data-i18n="exportPdf"></button>
     <button id="translate-whole-page" type="button" data-i18n="translateWholePage"></button>

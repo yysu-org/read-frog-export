@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Markdown скачан (только оригинал)."
+  },
   "exportSavedToObsidian": {
     "message": "Открываем Obsidian. Заметка находится в буфере обмена. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Открываем Obsidian. Заметка (только оригинал) находится в буфере обмена."
+  },
   "exportCopiedForObsidian": {
     "message": "Заметка находится в буфере обмена. Нажмите «Открыть в Obsidian», чтобы создать её. Переведено единиц перевода: $TRANSLATED$ из $TOTAL$.",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "Заметка (только оригинал) находится в буфере обмена. Нажмите «Открыть в Obsidian», чтобы создать её."
   },
   "openInObsidian": {
     "message": "Открыть в Obsidian"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "Оригинал свёрнут"
+  },
+  "layoutTranslationOmitted": {
+    "message": "Без перевода"
   },
   "settingsExportScope": {
     "message": "Область экспорта"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "Нет переведённого текста для экспорта. Сначала переведите страницу с помощью Read Frog."
+  },
+  "nothingOriginalToExport": {
+    "message": "Ничего не экспортировано: режим «только перевод» в Read Frog заменил оригинал на этой странице. Переключите Read Frog в двуязычный режим и экспортируйте снова."
   },
   "noUnitFound": {
     "message": "Read Frog обрабатывал эту страницу, но перевод не найден. Возможно, Read Frog изменил способ отображения переводов."

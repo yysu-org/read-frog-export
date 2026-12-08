@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { JSDOM } from "jsdom"
 import { describe, expect, it, vi } from "vitest"
-import { loadSettings, type SyncStorageArea } from "../src/export/settings"
+import { loadSettings, saveSettings, type SyncStorageArea } from "../src/export/settings"
 import { initSettingsPage } from "../src/settings-page/controller"
 
 const settingsHtml = readFileSync(
@@ -40,6 +40,31 @@ async function openSettingsPage(storage: SyncStorageArea) {
 }
 
 describe("settings page", () => {
+  it("keeps a Layout chosen in the popup while this page was open when another setting changes", async () => {
+    const storage = createFakeSyncArea()
+    const { doc } = await openSettingsPage(storage)
+    await saveSettings(storage, { ...(await loadSettings(storage)), layout: "translation-omitted" })
+
+    const wholePage = doc.querySelector<HTMLInputElement>('[name="exportScope"][value="whole-page"]')!
+    wholePage.checked = true
+    wholePage.dispatchEvent(new doc.defaultView!.Event("change", { bubbles: true }))
+
+    await vi.waitFor(async () => expect((await loadSettings(storage)).exportScope).toBe("whole-page"))
+    expect((await loadSettings(storage)).layout).toBe("translation-omitted")
+  })
+
+  it("offers Translation Omitted as a Layout and saves it", async () => {
+    const storage = createFakeSyncArea()
+    const { doc, labelOf } = await openSettingsPage(storage)
+    const translationOmitted = doc.querySelector<HTMLInputElement>('[name="layout"][value="translation-omitted"]')!
+
+    expect(labelOf(translationOmitted)).toBe("Translation Omitted")
+    translationOmitted.checked = true
+    translationOmitted.dispatchEvent(new doc.defaultView!.Event("change", { bubbles: true }))
+
+    await vi.waitFor(async () => expect((await loadSettings(storage)).layout).toBe("translation-omitted"))
+  })
+
   it("shows the defaults when nothing has been saved", async () => {
     const { field, checked, doc, labelOf } = await openSettingsPage(createFakeSyncArea())
 

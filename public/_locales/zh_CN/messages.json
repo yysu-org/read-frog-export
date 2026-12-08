@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "已下载 Markdown（只要原文）。"
+  },
   "exportSavedToObsidian": {
     "message": "正在打开 Obsidian，笔记已复制到剪贴板。$TOTAL$ 个翻译单元中有 $TRANSLATED$ 个已翻译。",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "正在打开 Obsidian，笔记（只要原文）已复制到剪贴板。"
+  },
   "exportCopiedForObsidian": {
     "message": "笔记已复制到剪贴板。点击“在 Obsidian 中打开”即可创建笔记。$TOTAL$ 个翻译单元中有 $TRANSLATED$ 个已翻译。",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "笔记（只要原文）已复制到剪贴板。点击“在 Obsidian 中打开”即可创建笔记。"
   },
   "openInObsidian": {
     "message": "在 Obsidian 中打开"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "折叠原文"
+  },
+  "layoutTranslationOmitted": {
+    "message": "只要原文"
   },
   "settingsExportScope": {
     "message": "导出范围"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "没有已翻译的内容可导出。请先用 Read Frog 翻译页面。"
+  },
+  "nothingOriginalToExport": {
+    "message": "没有导出任何内容：Read Frog 的纯译文模式已在此页面上替换了原文。请将 Read Frog 切换为双语模式后再导出。"
   },
   "noUnitFound": {
     "message": "Read Frog 处理过此页面，但找不到任何译文。Read Frog 可能更改了显示译文的方式。"

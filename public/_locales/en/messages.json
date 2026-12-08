@@ -24,6 +24,9 @@
       }
     }
   },
+  "exportDownloadedOriginalOnly": {
+    "message": "Markdown downloaded (original text only)."
+  },
   "exportSavedToObsidian": {
     "message": "Opening Obsidian. Your clipboard now holds the note. $TRANSLATED$ of $TOTAL$ units translated.",
     "placeholders": {
@@ -37,6 +40,9 @@
       }
     }
   },
+  "exportSavedToObsidianOriginalOnly": {
+    "message": "Opening Obsidian. Your clipboard now holds the note (original text only)."
+  },
   "exportCopiedForObsidian": {
     "message": "Your clipboard now holds the note. Click Open in Obsidian to create it. $TRANSLATED$ of $TOTAL$ units translated.",
     "placeholders": {
@@ -49,6 +55,9 @@
         "example": "6"
       }
     }
+  },
+  "exportCopiedForObsidianOriginalOnly": {
+    "message": "Your clipboard now holds the note (original text only). Click Open in Obsidian to create it."
   },
   "openInObsidian": {
     "message": "Open in Obsidian"
@@ -82,6 +91,9 @@
   },
   "layoutOriginalFolded": {
     "message": "Original Folded"
+  },
+  "layoutTranslationOmitted": {
+    "message": "Translation Omitted"
   },
   "settingsExportScope": {
     "message": "Export Scope"
@@ -167,6 +179,9 @@
   },
   "nothingTranslated": {
     "message": "Nothing translated to export. Translate the page with Read Frog first."
+  },
+  "nothingOriginalToExport": {
+    "message": "Nothing exported: Read Frog's Translation-only Mode replaced the original text on this page. Switch Read Frog to Bilingual Mode and export again."
   },
   "noUnitFound": {
     "message": "Read Frog has worked on this page, but no translation could be found. Read Frog may have changed how it shows translations."

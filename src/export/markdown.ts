@@ -14,7 +14,12 @@ import type { Layout } from "./settings"
 const turndown = new TurndownService({ emDelimiter: "_", strongDelimiter: "**" })
 
 export function renderMarkdown(document: ExportDocument, layout: Layout): string {
-  return `${frontmatter(document)}\n${renderBlocks(document.blocks, layout)}\n`
+  return `${frontmatter(document, layout)}\n${renderBlocks(document.blocks, layout)}\n`
+}
+
+// Translation Omitted leaves no Translation in the note, so the note is titled by the Original.
+function noteTitle(document: ExportDocument, layout: Layout): string {
+  return layout === "translation-omitted" ? (document.originalTitle ?? document.title) : document.title
 }
 
 function renderBlocks(blocks: Block[], layout: Layout): string {
@@ -22,14 +27,14 @@ function renderBlocks(blocks: Block[], layout: Layout): string {
 }
 
 function renderBlock(block: Block, layout: Layout): string {
-  if (block.type === "heading") return `${"#".repeat(block.level)} ${translationOnly(block.unit)}`
-  if (block.type === "list") return renderList(block)
+  if (block.type === "heading") return `${"#".repeat(block.level)} ${singleText(block.unit, layout)}`
+  if (block.type === "list") return renderList(block, layout)
   if (block.type === "quote") return quote(renderBlocks(block.blocks, layout))
   if (block.type === "code") return renderCode(block)
   if (block.type === "image") return renderImage(block)
   if (block.type === "table") return renderTable(block, layout)
   const original = originalMarkdown(block.unit)
-  if (block.unit.translation === null) return original
+  if (block.unit.translation === null || layout === "translation-omitted") return original
   const translation = translationMarkdown(block.unit.translation)
   if (layout === "original-omitted" || block.unit.originalHtml === null) return translation
   if (layout === "original-folded") return `${translation}\n\n${quote(`[!quote]-\n${original}`)}`
@@ -67,7 +72,7 @@ function renderTable(table: TableBlock, layout: Layout): string {
 function renderCell(unit: TranslationUnit, layout: Layout): string {
   const original = originalMarkdown(unit)
   const cell =
-    unit.translation === null
+    unit.translation === null || layout === "translation-omitted"
       ? original
       : layout === "original-omitted"
         ? translationMarkdown(unit.translation)
@@ -75,19 +80,19 @@ function renderCell(unit: TranslationUnit, layout: Layout): string {
   return cell.replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|")
 }
 
-function renderList(list: ListBlock): string {
+function renderList(list: ListBlock, layout: Layout): string {
   return list.items
-    .map((item, index) => renderListItem(item, list.ordered ? `${index + 1}.` : "-"))
+    .map((item, index) => renderListItem(item, list.ordered ? `${index + 1}.` : "-", layout))
     .join("\n")
 }
 
 // Text after a nested list is set off by a blank line so it does not join the
 // nested list's last item.
-function renderListItem(item: ListItem, marker: string): string {
+function renderListItem(item: ListItem, marker: string, layout: Layout): string {
   const body = item.blocks
     .map((block, index) => {
-      if (block.type === "list") return `${index === 0 ? "" : "\n"}${renderList(block)}`
-      return `${index === 0 ? "" : "\n\n"}${translationOnly(block.unit)}`
+      if (block.type === "list") return `${index === 0 ? "" : "\n"}${renderList(block, layout)}`
+      return `${index === 0 ? "" : "\n\n"}${singleText(block.unit, layout)}`
     })
     .join("")
   const indent = " ".repeat(marker.length + 1)
@@ -102,8 +107,11 @@ function indented(text: string, indent: string): string {
     .join("\n")
 }
 
-function translationOnly(unit: TranslationUnit): string {
-  return unit.translation === null ? originalMarkdown(unit) : translationMarkdown(unit.translation)
+// Headings and list items show one text: the Original under Translation Omitted, otherwise the Translation.
+function singleText(unit: TranslationUnit, layout: Layout): string {
+  return unit.translation === null || layout === "translation-omitted"
+    ? originalMarkdown(unit)
+    : translationMarkdown(unit.translation)
 }
 
 function originalMarkdown(unit: TranslationUnit): string {
@@ -122,14 +130,17 @@ function quote(text: string): string {
     .join("\n")
 }
 
-function frontmatter(document: ExportDocument): string {
+function frontmatter(document: ExportDocument, layout: Layout): string {
+  const translated = layout !== "translation-omitted"
   return [
     "---",
-    `title: ${yamlString(document.title)}`,
-    ...(document.originalTitle === null ? [] : [`original_title: ${yamlString(document.originalTitle)}`]),
+    `title: ${yamlString(noteTitle(document, layout))}`,
+    ...(document.originalTitle === null || !translated
+      ? []
+      : [`original_title: ${yamlString(document.originalTitle)}`]),
     `source: ${yamlString(document.source)}`,
     `saved: ${localDate(document.saved)}`,
-    "tags: [readfrog, translation]",
+    translated ? "tags: [readfrog, translation]" : "tags: [readfrog]",
     "---",
     "",
   ].join("\n")
@@ -150,8 +161,8 @@ const OBSIDIAN_FORBIDDEN = /[*"\\/<>:|?#^[\]]/g
 // Chrome rejects a download whose name contains any control or format character.
 const CHROME_FORBIDDEN = /[\p{Cc}\p{Cf}]/gu
 
-export function markdownFileName(document: ExportDocument): string {
-  const title = document.title
+export function markdownFileName(document: ExportDocument, layout: Layout): string {
+  const title = noteTitle(document, layout)
     .replace(OBSIDIAN_FORBIDDEN, "")
     .replace(CHROME_FORBIDDEN, "")
     .replace(/\s+/g, " ")

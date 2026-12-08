@@ -6,7 +6,8 @@ import {
 } from "../commands/pending-action"
 import type { CompletionScrollResult } from "../completion-scroll/completion-scroll"
 import { ObsidianOpenError } from "../destinations/obsidian"
-import type { ExportResult, NothingToExport } from "../export/export-page"
+import { nothingToExportFor, type ExportResult, type NothingToExport } from "../export/export-page"
+import { DEFAULT_SETTINGS, LAYOUTS, type Layout } from "../export/settings"
 
 export type ExportCounts = Pick<ExportResult, "counts" | "originalUnavailable">
 export type ExportSummary = ExportCounts & {
@@ -27,14 +28,21 @@ export class NothingToExportError extends Error {
   }
 }
 
-export function requireSomethingToExport(result: ExportResult): ExportResult {
-  if (result.nothingToExport !== null) throw new NothingToExportError(result.nothingToExport)
+// A PDF always shows Translations, so it is checked as Original Quoted.
+export function requireSomethingToExport(result: ExportResult, layout: Layout = "original-quoted"): ExportResult {
+  const reason = nothingToExportFor(result, layout)
+  if (reason !== null) throw new NothingToExportError(reason)
   return result
+}
+
+export interface LayoutSetting {
+  load: () => Promise<Layout>
+  save: (layout: Layout) => Promise<void>
 }
 
 export interface PopupDeps {
   message: (key: string, substitutions?: string[]) => string
-  exportMarkdown: () => Promise<ExportSummary>
+  exportMarkdown: (layout: Layout) => Promise<ExportSummary>
   exportPdf: () => Promise<ExportCounts>
   // Whether the active tab is an Incomplete Page. When absent, every page is
   // treated as complete.
@@ -44,6 +52,8 @@ export interface PopupDeps {
   completionScroll?: () => Promise<CompletionScrollResult>
   pendingActions: PendingActionStore
   loadDestination?: () => Promise<MarkdownDestination>
+  // When absent, the default Layout is used and not saved.
+  layoutSetting?: LayoutSetting
 }
 
 export type IncompletePageChoice = "export-translated" | "wait" | "cancel"
@@ -59,12 +69,32 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     element.textContent = deps.message(element.dataset.i18n!)
   }
 
-  const destination: MarkdownDestination = deps.loadDestination
-    ? await deps.loadDestination()
-    : "download"
+  // Loaded together: the buttons have no listeners until both arrive.
+  const [destination, savedLayout] = await Promise.all([
+    deps.loadDestination ? deps.loadDestination() : ("download" as const),
+    deps.layoutSetting ? deps.layoutSetting.load() : DEFAULT_SETTINGS.layout,
+  ])
   markdownButton.textContent = deps.message(
     destination === "obsidian" ? "saveToObsidian" : "downloadMarkdown",
   )
+
+  const layoutSelect = doc.querySelector<HTMLSelectElement>("#layout")!
+  let layout: Layout = savedLayout
+  layoutSelect.value = layout
+  // The export reads the saved Layout, so it waits for the last save.
+  let savingLayout = Promise.resolve()
+  layoutSelect.addEventListener("change", () => {
+    const chosen = layoutSelect.value as Layout
+    if (!LAYOUTS.includes(chosen)) return
+    const previous = layout
+    layout = chosen
+    // An unsaved choice would not reach the export, so the popup goes back to the saved one.
+    savingLayout = savingLayout.then(() => deps.layoutSetting?.save(chosen)).catch((error: unknown) => {
+      console.error(error)
+      layout = previous
+      layoutSelect.value = previous
+    })
+  })
 
   const exports: Record<
     PendingAction,
@@ -73,10 +103,11 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     [MARKDOWN_EXPORT_COMMAND]: {
       button: markdownButton,
       run: async (clicked) => {
-        const summary = await deps.exportMarkdown()
+        await savingLayout
+        const summary = await deps.exportMarkdown(layout)
         if (summary.openInObsidian && !clicked) {
           offerOpenInObsidian(summary)
-          return countedStatus("exportCopiedForObsidian", summary)
+          return markdownCountedStatus("exportCopiedForObsidian", summary)
         }
         await summary.openInObsidian?.()
         return markdownStatus(summary)
@@ -112,7 +143,12 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
   }
 
   function markdownStatus(summary: ExportSummary): string {
-    return countedStatus(destination === "obsidian" ? "exportSavedToObsidian" : "exportDownloaded", summary)
+    return markdownCountedStatus(destination === "obsidian" ? "exportSavedToObsidian" : "exportDownloaded", summary)
+  }
+
+  // Translation counts say nothing about a note holding only Originals.
+  function markdownCountedStatus(key: string, summary: ExportSummary): string {
+    return layout === "translation-omitted" ? deps.message(`${key}OriginalOnly`) : countedStatus(key, summary)
   }
 
   function countedStatus(key: string, { counts, originalUnavailable }: ExportCounts): string {
@@ -167,12 +203,23 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
       status.textContent = deps.message("nothingTranslated")
       return
     }
+    if (reason === "original-unavailable") {
+      status.textContent = deps.message("nothingOriginalToExport")
+      return
+    }
     const report = doc.createElement("a")
     report.href = ISSUE_TRACKER_URL
     report.target = "_blank"
     report.rel = "noopener"
     report.textContent = deps.message("reportReadFrogChange")
     status.replaceChildren(`${deps.message("noUnitFound")} `, report)
+  }
+
+  // Pending Translations do not hold up a note holding only Originals.
+  async function asksAboutIncompletePage(action: PendingAction): Promise<boolean> {
+    if (action !== MARKDOWN_EXPORT_COMMAND) return true
+    await savingLayout
+    return layout !== "translation-omitted"
   }
 
   // scrollFirst: the "translate the whole page, then export" action, which
@@ -183,7 +230,11 @@ export async function initPopup(doc: Document, deps: PopupDeps): Promise<void> {
     openInObsidianButton.onclick = null
     status.textContent = ""
     try {
-      const choice = scrollFirst ? "wait" : (await deps.isIncompletePage?.()) ? await ask(prompt, choices) : null
+      const choice = scrollFirst
+        ? "wait"
+        : (await asksAboutIncompletePage(action)) && (await deps.isIncompletePage?.())
+          ? await ask(prompt, choices)
+          : null
       if (choice === "cancel" || (choice === "wait" && !(await runCompletionScroll()))) {
         status.textContent = deps.message("exportCancelled")
         return
