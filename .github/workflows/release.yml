@@ -18,7 +18,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Playwright 1.57 cannot install Chromium on ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
       previous: ${{ steps.version.outputs.previous }}
@@ -73,7 +74,7 @@ jobs:
     needs: build
     # A re-run on a commit that already has a release does nothing.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.released == ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     env:
